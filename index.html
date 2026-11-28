@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مدیریت کلاس تکواندو</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>body{font-family:Vazirmatn,sans-serif}</style>
+</head>
+<body class="bg-slate-100">
+
+<!-- صفحه ورود -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white p-6 rounded-xl shadow-lg w-full max-w-sm">
+    <h1 class="text-2xl font-bold text-center mb-6">🥋 ورود مربی</h1>
+    <input id="loginEmail" type="email" placeholder="ایمیل" class="w-full border p-2 rounded mb-3 text-left" dir="ltr">
+    <input id="loginPassword" type="password" placeholder="رمز عبور" class="w-full border p-2 rounded mb-3 text-left" dir="ltr">
+    <button onclick="login()" class="w-full bg-blue-600 text-white py-2 rounded font-bold">ورود</button>
+    <p id="loginError" class="text-red-500 text-sm mt-3 text-center"></p>
+  </div>
+</div>
+
+<!-- اپ -->
+<div id="appScreen" class="hidden min-h-screen">
+  <header class="bg-slate-800 text-white p-4">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <h1 class="text-xl font-bold">🥋 مدیریت کلاس</h1>
+      <button onclick="logout()" class="text-sm bg-red-600 px-3 py-1 rounded">خروج</button>
+    </div>
+  </header>
+  <nav class="bg-white border-b sticky top-0 z-10">
+    <div class="max-w-4xl mx-auto flex">
+      <button onclick="showTab('students')" class="tab-btn flex-1 py-3 border-b-2 border-blue-600 font-bold" data-tab="students">هنرجوها</button>
+      <button onclick="showTab('attendance')" class="tab-btn flex-1 py-3 border-b-2 border-transparent" data-tab="attendance">حضور و غیاب</button>
+      <button onclick="showTab('payments')" class="tab-btn flex-1 py-3 border-b-2 border-transparent" data-tab="payments">شهریه</button>
+    </div>
+  </nav>
+  <main class="max-w-4xl mx-auto p-4">
+
+    <!-- هنرجوها -->
+    <section id="tab-students" class="tab-content">
+      <form id="addStudentForm" class="bg-white p-4 rounded-lg shadow mb-4 grid grid-cols-2 gap-2">
+        <input name="full_name" placeholder="نام کامل *" required class="border p-2 rounded col-span-2">
+        <input name="phone" placeholder="تلفن هنرجو" class="border p-2 rounded">
+        <input name="parent_phone" placeholder="تلفن والدین" class="border p-2 rounded">
+        <select name="belt_rank" class="border p-2 rounded">
+          <option>سفید</option><option>زرد</option><option>سبز</option>
+          <option>آبی</option><option>قرمز</option><option>مشکی</option>
+        </select>
+        <input name="notes" placeholder="یادداشت" class="border p-2 rounded">
+        <button type="submit" class="col-span-2 bg-blue-600 text-white py-2 rounded font-bold">افزودن هنرجو</button>
+      </form>
+      <div id="studentsList" class="space-y-2"></div>
+    </section>
+
+    <!-- حضور و غیاب -->
+    <section id="tab-attendance" class="tab-content hidden">
+      <div class="bg-white p-4 rounded-lg shadow mb-4">
+        <label class="block text-sm text-gray-600 mb-1">تاریخ</label>
+        <input id="attendanceDate" type="date" class="border p-2 rounded w-full">
+      </div>
+      <div id="attendanceList" class="space-y-2"></div>
+    </section>
+
+    <!-- شهریه -->
+    <section id="tab-payments" class="tab-content hidden">
+      <form id="addPaymentForm" class="bg-white p-4 rounded-lg shadow mb-4 grid grid-cols-2 gap-2">
+        <select name="student_id" required id="paymentStudentSelect" class="border p-2 rounded col-span-2"></select>
+        <input name="amount" type="number" placeholder="مبلغ (تومان) *" required class="border p-2 rounded">
+        <input name="for_month" placeholder="ماه مثلاً 1404-08 *" required class="border p-2 rounded">
+        <select name="status" class="border p-2 rounded">
+          <option>پرداخت شده</option>
+          <option>پرداخت نشده</option>
+        </select>
+        <button type="submit" class="bg-blue-600 text-white py-2 rounded font-bold">ثبت پرداخت</button>
+      </form>
+      <div id="paymentsList" class="space-y-2"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+// ============ تنظیمات ============
+const SUPABASE_URL = 'https://asjypzkvuwqwcatmddwu.supabase.co/rest/v1/'
+const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
+// =================================
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+
+let students = [], payments = [], attendance = []
+
+// ---- Auth ----
+async function checkSession() {
+  const { data } = await supabase.auth.getSession()
+  if (data.session) {
+    document.getElementById('loginScreen').classList.add('hidden')
+    document.getElementById('appScreen').classList.remove('hidden')
+    await loadAll()
+  }
+}
+
+async function login() {
+  const email = document.getElementById('loginEmail').value
+  const password = document.getElementById('loginPassword').value
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) {
+    document.getElementById('loginError').textContent = 'خطا: ' + error.message
+  } else {
+    document.getElementById('loginScreen').classList.add('hidden')
+    document.getElementById('appScreen').classList.remove('hidden')
+    await loadAll()
+  }
+}
+
+async function logout() {
+  await supabase.auth.signOut()
+  location.reload()
+}
+
+// ---- Data ----
+async function loadAll() {
+  const [s, p, a] = await Promise.all([
+    supabase.from('students').select('*').order('full_name'),
+    supabase.from('payments').select('*, students(full_name)').order('paid_at', { ascending: false }),
+    supabase.from('attendance').select('*')
+  ])
+  students = s.data || []
+  payments = p.data || []
+  attendance = a.data || []
+  renderStudents()
+  renderAttendance()
+  renderPayments()
+}
+
+// ---- Students ----
+function renderStudents() {
+  const el = document.getElementById('studentsList')
+  const sel = document.getElementById('paymentStudentSelect')
+  if (sel) sel.innerHTML = students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')
+
+  if (!students.length) {
+    el.innerHTML = '<p class="text-gray-500 text-center p-4">هنوز هنرجویی ثبت نشده</p>'
+    return
+  }
+  el.innerHTML = students.map(s => `
+    <div class="bg-white p-3 rounded-lg shadow flex justify-between items-center">
+      <div>
+        <p class="font-bold">${s.full_name}</p>
+        <p class="text-sm text-gray-600">کمربند: ${s.belt_rank}${s.phone ? ' — ' + s.phone : ''}</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="editBelt(${s.id}, '${s.belt_rank}')" class="text-sm bg-yellow-500 text-white px-2 py-1 rounded">کمربند</button>
+        <button onclick="deleteStudent(${s.id})" class="text-sm bg-red-600 text-white px-2 py-1 rounded">حذف</button>
+      </div>
+    </div>
+  `).join('')
+}
+
+async function addStudent(e) {
+  e.preventDefault()
+  const f = e.target
+  const { error } = await supabase.from('students').insert({
+    full_name: f.full_name.value,
+    phone: f.phone.value || null,
+    parent_phone: f.parent_phone.value || null,
+    belt_rank: f.belt_rank.value,
+    notes: f.notes.value || null
+  })
+  if (error) return alert('خطا: ' + error.message)
+  f.reset()
+  await loadAll()
+}
+
+async function deleteStudent(id) {
+  if (!confirm('حذف بشه؟ (حضور و پرداخت‌هاش هم پاک میشن)')) return
+  await supabase.from('students').delete().eq('id', id)
+  await loadAll()
+}
+
+async function editBelt(id, current) {
+  const belts = ['سفید','زرد','سبز','آبی','قرمز','مشکی']
+  const next = prompt('کمربند جدید:\n' + belts.join('، '), current)
+  if (!next || !belts.includes(next)) return
+  await supabase.from('students').update({ belt_rank: next }).eq('id', id)
+  await loadAll()
+}
+
+// ---- Attendance ----
+function renderAttendance() {
+  const date = document.getElementById('attendanceDate').value
+  const el = document.getElementById('attendanceList')
+  if (!students.length) {
+    el.innerHTML = '<p class="text-gray-500 text-center p-4">اول هنرجو اضافه کن</p>'
+    return
+  }
+  el.innerHTML = students.map(s => {
+    const rec = attendance.find(a => a.student_id === s.id && a.date === date)
+    const st = rec ? rec.status : ''
+    const cls = (v) => st === v
+      ? (v === 'حاضر' ? 'bg-green-600 text-white' : v === 'غایب' ? 'bg-red-600 text-white' : 'bg-yellow-500 text-white')
+      : 'bg-gray-200'
+    return `
+      <div class="bg-white p-3 rounded-lg shadow flex justify-between items-center">
+        <span class="font-bold">${s.full_name}</span>
+        <div class="flex gap-1">
+          <button onclick="setAttendance(${s.id},'${date}','حاضر')" class="px-3 py-1 rounded ${cls('حاضر')}">حاضر</button>
+          <button onclick="setAttendance(${s.id},'${date}','غایب')" class="px-3 py-1 rounded ${cls('غایب')}">غایب</button>
+          <button onclick="setAttendance(${s.id},'${date}','مرخص')" class="px-3 py-1 rounded ${cls('مرخص')}">مرخص</button>
+        </div>
+      </div>`
+  }).join('')
+}
+
+async function setAttendance(student_id, date, status) {
+  await supabase.from('attendance').upsert({ student_id, date, status }, { onConflict: 'student_id,date' })
+  await loadAll()
+}
+
+// ---- Payments ----
+function renderPayments() {
+  const el = document.getElementById('paymentsList')
+  if (!payments.length) {
+    el.innerHTML = '<p class="text-gray-500 text-center p-4">پرداختی ثبت نشده</p>'
+    return
+  }
+  el.innerHTML = payments.map(p => `
+    <div class="bg-white p-3 rounded-lg shadow flex justify-between items-center">
+      <div>
+        <p class="font-bold">${p.students?.full_name || '—'}</p>
+        <p class="text-sm text-gray-600">ماه: ${p.for_month} — ${Number(p.amount).toLocaleString('fa-IR')} تومان</p>
+      </div>
+      <span class="text-xs px-2 py-1 rounded ${p.status === 'پرداخت شده' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${p.status}</span>
+    </div>
+  `).join('')
+}
+
+async function addPayment(e) {
+  e.preventDefault()
+  const f = e.target
+  const { error } = await supabase.from('payments').insert({
+    student_id: Number(f.student_id.value),
+    amount: Number(f.amount.value),
+    for_month: f.for_month.value,
+    status: f.status.value
+  })
+  if (error) return alert('خطا: ' + error.message)
+  f.reset()
+  await loadAll()
+}
+
+// ---- Tabs ----
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
+  document.getElementById('tab-' + name).classList.remove('hidden')
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    const on = b.dataset.tab === name
+    b.classList.toggle('border-blue-600', on)
+    b.classList.toggle('border-transparent', !on)
+    b.classList.toggle('font-bold', on)
+  })
+}
+
+// ---- Init ----
+window.addEventListener('DOMContentLoaded', () => {
+  const d = document.getElementById('attendanceDate')
+  d.value = new Date().toISOString().split('T')[0]
+  d.addEventListener('change', renderAttendance)
+  document.getElementById('addStudentForm').addEventListener('submit', addStudent)
+  document.getElementById('addPaymentForm').addEventListener('submit', addPayment)
+  checkSession()
+})
+</script>
+</body>
+</html>
