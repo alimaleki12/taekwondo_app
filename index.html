@@ -231,12 +231,12 @@ function renderStudents() {
   const el = document.getElementById('studentsList')
   const sel = document.getElementById('paymentStudentSelect')
   const search = document.getElementById('searchStudent').value.toLowerCase()
-
+  
   if (sel) sel.innerHTML = students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')
 
   // فیلتر کردن بر اساس جستجو
-  const filtered = students.filter(s =>
-    s.full_name.toLowerCase().includes(search) ||
+  const filtered = students.filter(s => 
+    s.full_name.toLowerCase().includes(search) || 
     (s.national_id && s.national_id.includes(search))
   )
 
@@ -244,13 +244,13 @@ function renderStudents() {
     el.innerHTML = '<div class="text-center p-8 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400"><i class="fa-solid fa-users-slash text-4xl mb-3"></i><p>هنرجویی یافت نشد</p></div>'
     return
   }
-
+  
   el.innerHTML = filtered.map(s => {
-    // ساخت لینک واتساپ
-    let waLink = '';
-    if (s.parent_phone) {
-      let num = s.parent_phone.replace(/^0/, '98');
-      waLink = `<a href="https://wa.me/${num}" target="_blank" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-colors flex items-center justify-center" title="پیام واتساپ"><i class="fa-brands fa-whatsapp"></i></a>`;
+    // 🟢 تغییر اینجاست: ساخت لینک تماس مستقیم
+    let callLink = '';
+    let phoneToCall = s.phone || s.parent_phone; // اولویت با شماره هنرجو، اگر نبود شماره والدین
+    if (phoneToCall) {
+      callLink = `<a href="tel:${phoneToCall}" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-colors flex items-center justify-center" title="تماس"><i class="fa-solid fa-phone"></i></a>`;
     }
 
     return `
@@ -267,7 +267,7 @@ function renderStudents() {
         </div>
       </div>
       <div class="flex gap-1.5">
-        ${waLink}
+        ${callLink} <!-- دکمه تماس اینجا قرار گرفت -->
         <button onclick="openEditStudent(${s.id})" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-500 hover:text-white transition-colors flex items-center justify-center" title="ویرایش"><i class="fa-solid fa-pen"></i></button>
         <button onclick="deleteStudent(${s.id})" class="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>
       </div>
