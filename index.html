@@ -1,43 +1,54 @@
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>مدیریت تکواندو | نسخه حرفه‌ای</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { colors: { slate: { 850: '#1e293b' } } } }
+  }
+</script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  body { font-family: 'Vazirmatn', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Vazirmatn', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s; }
+  .dark body { background-color: #0f172a; color: #f8fafc; }
   ::-webkit-scrollbar { display: none; }
 
-  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 50; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
   .modal.active { display: flex; }
   .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); max-height: 90vh; overflow-y: auto; }
+  .dark .modal-content { background: #1e293b; color: white; }
   .modal.active .modal-content { transform: translateY(0); }
 
-  .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; }
+  .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; color: #1e293b; }
+  .dark .input-field { background: #334155; border-color: #475569; color: white; }
   .input-field:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+  .dark .input-field:focus { background: #1e293b; }
 
   .bar { transition: height 0.5s ease; }
 </style>
+<script>
+  if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+    document.documentElement.classList.add('dark');
+  } else {
+    document.documentElement.classList.remove('dark');
+  }
+</script>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-slate-800 dark:text-slate-200 antialiased">
 
-
-<!-- ================= صفحه لودینگ ================= -->
 <div id="loadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 transition-opacity duration-500">
-    <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
-      <!-- دایره چرخان -->
-      <div class="absolute inset-0 rounded-full border-4 border-slate-700 border-t-blue-500 animate-spin"></div>
-      <!-- آیکون وسط -->
-      <span class="text-4xl animate-pulse">🥋</span>
-    </div>
-    <h2 class="text-white text-lg font-bold animate-pulse">در حال بارگذاری سامانه...</h2>
+  <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
+    <div class="absolute inset-0 rounded-full border-4 border-slate-700 border-t-blue-500 animate-spin"></div>
+    <span class="text-4xl animate-pulse">🥋</span>
   </div>
-
-
+  <h2 class="text-white text-lg font-bold animate-pulse">در حال بارگذاری...</h2>
+</div>
 
 <!-- ================= صفحه ورود ================= -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center p-6 bg-slate-900 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
@@ -46,12 +57,10 @@
       <div class="w-20 h-20 bg-gradient-to-tr from-blue-500 to-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-4xl shadow-lg transform rotate-3">🥋</div>
       <h1 class="text-2xl font-black text-white">سامانه مدیریت تکواندو</h1>
     </div>
-
     <div class="flex bg-white/5 p-1 rounded-xl mb-6">
       <button onclick="setLoginMode('teacher')" id="tabTeacher" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-blue-600 text-white shadow-sm">ورود استاد</button>
       <button onclick="setLoginMode('student')" id="tabStudent" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white">ورود هنرجو</button>
     </div>
-
     <div id="teacherLoginForm">
       <div class="space-y-4">
         <input id="loginEmail" type="email" placeholder="ایمیل استاد" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-blue-500 transition-all" dir="ltr">
@@ -61,7 +70,6 @@
         <i class="fa-solid fa-right-to-bracket"></i> ورود
       </button>
     </div>
-
     <div id="studentLoginForm" class="hidden">
       <div class="space-y-4">
         <input id="studentNationalId" type="text" placeholder="کد ملی" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-emerald-500 transition-all" dir="ltr">
@@ -76,18 +84,26 @@
 </div>
 
 <!-- ================= پنل استاد ================= -->
-<div id="appScreen" class="hidden h-[100dvh] flex flex-col bg-slate-50 relative">
-  <header class="bg-white px-5 py-4 shadow-sm z-10 flex justify-between items-center border-b border-slate-100">
+<div id="appScreen" class="hidden h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 relative">
+  <header class="bg-white dark:bg-slate-850 px-5 py-4 shadow-sm z-10 flex justify-between items-center border-b border-slate-100 dark:border-slate-700 transition-colors">
     <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl">🥋</div>
+      <div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xl">🥋</div>
       <div>
-        <h1 id="headerTitle" class="text-lg font-black text-slate-800">داشبورد</h1>
-        <p class="text-xs text-slate-500 font-medium">پنل مدیریت استاد</p>
+        <h1 id="headerTitle" class="text-lg font-black text-slate-800 dark:text-white">داشبورد</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">پنل مدیریت استاد</p>
       </div>
     </div>
-    <button onclick="logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center">
-      <i class="fa-solid fa-power-off"></i>
-    </button>
+    <div class="flex gap-2">
+      <button onclick="openSettingsModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center" title="تنظیمات">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+      <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center">
+        <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i>
+      </button>
+      <button onclick="logout()" class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
   </header>
 
   <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
@@ -106,13 +122,18 @@
         </div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-5">
-        <h2 class="font-bold text-slate-800 mb-4"><i class="fa-solid fa-chart-simple text-blue-500 ml-1"></i> وضعیت حضور در ۷ روز گذشته</h2>
+      <div class="bg-white dark:bg-slate-850 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-5 transition-colors">
+        <h2 class="font-bold text-slate-800 dark:text-white mb-4 text-sm"><i class="fa-solid fa-chart-simple text-blue-500 ml-1"></i> وضعیت حضور (۷ روز گذشته)</h2>
         <div class="flex justify-between items-end h-32 gap-2" id="attendanceChart"></div>
       </div>
 
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-        <h2 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-clock-rotate-left text-amber-500 ml-1"></i> آخرین پرداخت‌ها</h2>
+      <div class="bg-white dark:bg-slate-850 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-5 transition-colors">
+        <h2 class="font-bold text-slate-800 dark:text-white mb-4 text-sm"><i class="fa-solid fa-chart-line text-emerald-500 ml-1"></i> درآمد (۶ ماه گذشته)</h2>
+        <div class="flex justify-between items-end h-32 gap-2" id="incomeChart"></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-850 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+        <h2 class="font-bold text-slate-800 dark:text-white mb-3 text-sm"><i class="fa-solid fa-clock-rotate-left text-amber-500 ml-1"></i> آخرین پرداخت‌ها</h2>
         <div id="recentPaymentsList" class="space-y-3"></div>
       </div>
     </section>
@@ -120,32 +141,32 @@
     <section id="tab-students" class="tab-content hidden">
       <div class="relative mb-5">
         <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
-        <input type="text" id="searchStudent" onkeyup="renderStudents()" placeholder="جستجوی هنرجو..." class="w-full bg-white border border-slate-200 py-3 pr-12 pl-4 rounded-2xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium">
+        <input type="text" id="searchStudent" onkeyup="renderStudents()" placeholder="جستجوی هنرجو..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-3 pr-12 pl-4 rounded-2xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium transition-colors">
       </div>
       <div id="studentsList" class="space-y-3"></div>
     </section>
 
     <section id="tab-attendance" class="tab-content hidden">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-4">
+      <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 mb-4 transition-colors">
         <div class="flex justify-between items-center mb-4">
-          <button onclick="changeDay(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
+          <button onclick="changeDay(-1)" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
             <i class="fa-solid fa-chevron-right mb-1"></i><span>روز قبل</span>
           </button>
           <div class="text-center flex-1">
-            <div id="currentDateDisplay" class="text-lg font-black text-slate-800 tracking-wide" dir="ltr"></div>
-            <div id="currentDayDisplay" class="text-sm text-blue-600 font-bold mt-0.5"></div>
+            <div id="currentDateDisplay" class="text-lg font-black text-slate-800 dark:text-white tracking-wide" dir="ltr"></div>
+            <div id="currentDayDisplay" class="text-sm text-blue-600 dark:text-blue-400 font-bold mt-0.5"></div>
           </div>
-          <button onclick="changeDay(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
+          <button onclick="changeDay(1)" class="bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
             <i class="fa-solid fa-chevron-left mb-1"></i><span>روز بعد</span>
           </button>
         </div>
-        <button onclick="markAllPresent()" class="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 py-3 rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 border border-blue-100">
+        <button onclick="markAllPresent()" class="w-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/50 py-3 rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 border border-blue-100 dark:border-blue-800">
           <i class="fa-solid fa-check-double"></i> ثبت همه به عنوان حاضر
         </button>
       </div>
       <div class="relative mb-4">
         <i class="fa-solid fa-magnifying-glass absolute right-4 top-3.5 text-slate-400"></i>
-        <input type="text" id="searchAttendance" onkeyup="renderAttendance()" placeholder="جستجوی هنرجو..." class="w-full bg-white border border-slate-200 py-2.5 pr-11 pl-4 rounded-xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium">
+        <input type="text" id="searchAttendance" onkeyup="renderAttendance()" placeholder="جستجوی هنرجو..." class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 py-2.5 pr-11 pl-4 rounded-xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium transition-colors">
       </div>
       <div id="attendanceList" class="space-y-3"></div>
     </section>
@@ -163,6 +184,18 @@
           <span id="totalDebt" class="text-lg font-black">0 تومان</span>
         </div>
       </div>
+
+      <div class="flex gap-2 mb-4">
+        <select id="paymentFilter" onchange="renderPayments()" class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-2.5 rounded-xl text-sm font-bold flex-1 focus:outline-none">
+          <option value="all">همه پرداخت‌ها</option>
+          <option value="unpaid">فقط بدهی‌ها</option>
+          <option value="paid">فقط پرداخت‌شده‌ها</option>
+        </select>
+        <button onclick="exportToCSV()" class="bg-slate-800 dark:bg-slate-700 text-white px-4 rounded-xl text-sm font-bold shadow-md hover:bg-slate-900 dark:hover:bg-slate-600 transition-colors flex items-center gap-2">
+          <i class="fa-solid fa-file-excel"></i> اکسل
+        </button>
+      </div>
+
       <div id="paymentsList" class="space-y-3"></div>
     </section>
   </main>
@@ -171,8 +204,8 @@
     <i class="fa-solid fa-plus"></i>
   </button>
 
-  <nav class="bg-white border-t border-slate-100 absolute bottom-0 w-full flex justify-around items-center pt-2 pb-6 px-2 z-20">
-    <button onclick="showTab('dashboard')" class="nav-btn flex flex-col items-center gap-1 w-16 text-blue-600" data-tab="dashboard">
+  <nav class="bg-white dark:bg-slate-850 border-t border-slate-100 dark:border-slate-700 absolute bottom-0 w-full flex justify-around items-center pt-2 pb-6 px-2 z-20 transition-colors">
+    <button onclick="showTab('dashboard')" class="nav-btn flex flex-col items-center gap-1 w-16 text-blue-600 dark:text-blue-400" data-tab="dashboard">
       <i class="fa-solid fa-chart-pie text-xl"></i><span class="text-[10px] font-bold">داشبورد</span>
     </button>
     <button onclick="showTab('students')" class="nav-btn flex flex-col items-center gap-1 w-16 text-slate-400" data-tab="students">
@@ -188,7 +221,7 @@
 </div>
 
 <!-- ================= داشبورد هنرجو ================= -->
-<div id="studentDashboard" class="hidden min-h-screen bg-slate-50 pb-10">
+<div id="studentDashboard" class="hidden min-h-screen bg-slate-50 dark:bg-slate-900 pb-10 transition-colors">
   <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-5 py-8 rounded-b-[2.5rem] shadow-lg mb-5 relative overflow-hidden">
     <i class="fa-solid fa-user-ninja absolute -bottom-6 -left-6 text-9xl opacity-10"></i>
     <div class="flex justify-between items-start relative z-10">
@@ -202,47 +235,52 @@
           </div>
         </div>
       </div>
-      <button onclick="logout()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-        <i class="fa-solid fa-power-off text-sm"></i>
-      </button>
+      <div class="flex flex-col gap-2">
+         <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i>
+         </button>
+         <button onclick="logout()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+            <i class="fa-solid fa-power-off text-sm"></i>
+         </button>
+      </div>
     </div>
   </header>
 
   <main class="px-4 space-y-4">
-    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+    <div class="bg-white dark:bg-slate-850 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
       <div class="flex justify-between items-center mb-2">
-        <h2 class="font-bold text-slate-800 text-sm">مسیر پیشرفت (کمربند بعدی)</h2>
-        <span id="studentNextBeltText" class="text-xs font-bold text-blue-600"></span>
+        <h2 class="font-bold text-slate-800 dark:text-white text-sm">مسیر پیشرفت (کمربند بعدی)</h2>
+        <span id="studentNextBeltText" class="text-xs font-bold text-blue-600 dark:text-blue-400"></span>
       </div>
-      <div class="w-full bg-slate-100 rounded-full h-3 mb-1">
+      <div class="w-full bg-slate-100 dark:bg-slate-700 rounded-full h-3 mb-1">
         <div id="studentProgressBar" class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full" style="width: 0%"></div>
       </div>
       <p class="text-[10px] text-slate-400 text-left mt-1">پیشرفت شما در مسیر</p>
     </div>
 
-    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 shadow-sm">
-      <h2 class="font-bold text-amber-800 mb-2 text-sm flex items-center gap-2"><i class="fa-solid fa-pen-clip"></i> یادداشت استاد</h2>
-      <p id="studentTeacherNotes" class="text-sm text-amber-900 leading-relaxed">یادداشتی ثبت نشده است.</p>
+    <div class="bg-amber-50 dark:bg-amber-900/20 p-4 rounded-2xl border border-amber-100 dark:border-amber-800/50 shadow-sm transition-colors">
+      <h2 class="font-bold text-amber-800 dark:text-amber-400 mb-2 text-sm flex items-center gap-2"><i class="fa-solid fa-pen-clip"></i> یادداشت استاد</h2>
+      <p id="studentTeacherNotes" class="text-sm text-amber-900 dark:text-amber-200 leading-relaxed">یادداشتی ثبت نشده است.</p>
     </div>
 
     <div class="grid grid-cols-2 gap-3">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
-        <p class="text-xs text-slate-500 mb-1">تعداد غیبت‌ها</p>
+      <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 text-center transition-colors">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">تعداد غیبت‌ها</p>
         <p id="studentAbsences" class="text-2xl font-black text-red-500">0</p>
       </div>
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center flex flex-col justify-center">
-        <p class="text-xs text-slate-500 mb-1">مانده بدهی</p>
+      <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 text-center flex flex-col justify-center transition-colors">
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">مانده بدهی</p>
         <p id="studentDebt" class="text-lg font-black text-red-500" dir="ltr">0</p>
       </div>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2 text-sm"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
+    <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+      <h2 class="font-bold text-slate-800 dark:text-white mb-3 border-b dark:border-slate-700 pb-2 text-sm"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
       <div id="studentAttendanceList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2 text-sm"><i class="fa-solid fa-receipt text-blue-500 ml-1"></i> سابقه پرداخت‌ها</h2>
+    <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 transition-colors">
+      <h2 class="font-bold text-slate-800 dark:text-white mb-3 border-b dark:border-slate-700 pb-2 text-sm"><i class="fa-solid fa-receipt text-blue-500 ml-1"></i> سابقه پرداخت‌ها</h2>
       <div id="studentPaymentsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
     </div>
   </main>
@@ -250,67 +288,161 @@
 
 <!-- 🟢 مودال‌ها -->
 
+<!-- مودال تنظیمات -->
+<div id="settingsModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">تنظیمات</h2>
+      <button onclick="closeModal('settingsModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 mb-2">شهریه ماهانه پیش‌فرض (تومان)</label>
+        <input id="defaultFeeInput" type="number" placeholder="مثلاً 500000" class="input-field" dir="ltr">
+        <p class="text-xs text-slate-400 mt-1">این مبلغ هنگام ثبت پرداخت جدید، به صورت خودکار پر می‌شود.</p>
+      </div>
+      <button onclick="saveSettings()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold">ذخیره تنظیمات</button>
+    </div>
+  </div>
+</div>
+
+<!-- 🟢 مودال پروفایل هنرجو (ویژه استاد) -->
+<div id="studentProfileModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">پروفایل هنرجو</h2>
+      <button onclick="closeModal('studentProfileModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <div class="flex flex-col items-center mb-5">
+      <img id="profileAvatar" src="" class="w-20 h-20 rounded-full border-4 border-slate-100 dark:border-slate-700 object-cover mb-3">
+      <h3 id="profileName" class="text-xl font-black text-slate-800 dark:text-white"></h3>
+      <span id="profileBelt" class="text-sm font-bold mt-1 px-3 py-1 rounded-full"></span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 mb-5">
+      <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl text-center">
+        <p class="text-xs text-slate-500 dark:text-slate-400">تعداد کل حضور</p>
+        <p id="profileTotalPresent" class="text-lg font-black text-emerald-600 dark:text-emerald-400">0</p>
+      </div>
+      <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl text-center">
+        <p class="text-xs text-slate-500 dark:text-slate-400">درصد حضور</p>
+        <p id="profileAttendanceRate" class="text-lg font-black text-blue-600 dark:text-blue-400">0%</p>
+      </div>
+    </div>
+
+    <div class="space-y-3 mb-5">
+      <div class="flex justify-between text-sm border-b dark:border-slate-700 pb-2">
+        <span class="text-slate-500 dark:text-slate-400">نام پدر:</span>
+        <span id="profileFatherName" class="font-bold text-slate-800 dark:text-white"></span>
+      </div>
+      <div class="flex justify-between text-sm border-b dark:border-slate-700 pb-2">
+        <span class="text-slate-500 dark:text-slate-400">کد ملی:</span>
+        <span id="profileNationalId" class="font-bold text-slate-800 dark:text-white" dir="ltr"></span>
+      </div>
+      <div class="flex justify-between text-sm border-b dark:border-slate-700 pb-2">
+        <span class="text-slate-500 dark:text-slate-400">تلفن همراه:</span>
+        <span id="profilePhone" class="font-bold text-slate-800 dark:text-white" dir="ltr"></span>
+      </div>
+      <div class="flex justify-between text-sm border-b dark:border-slate-700 pb-2">
+        <span class="text-slate-500 dark:text-slate-400">قد / وزن:</span>
+        <span id="profileBody" class="font-bold text-slate-800 dark:text-white"></span>
+      </div>
+      <div class="flex justify-between text-sm border-b dark:border-slate-700 pb-2">
+        <span class="text-slate-500 dark:text-slate-400">آخرین نتیجه آزمون:</span>
+        <span id="profileExamResults" class="font-bold text-slate-800 dark:text-white"></span>
+      </div>
+    </div>
+
+    <div class="flex gap-2">
+      <button onclick="openEditStudentFromProfile()" class="flex-1 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 py-3 rounded-xl font-bold text-sm">ویرایش</button>
+      <button onclick="openPromoteBeltModal()" class="flex-1 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 py-3 rounded-xl font-bold text-sm">ثبت آزمون و ارتقا</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال ارتقای کمربند -->
+<div id="promoteBeltModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">ارتقای کمربند و ثبت آزمون</h2>
+      <button onclick="closeModal('promoteBeltModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="promoteBeltForm" class="space-y-4">
+      <input type="hidden" name="id">
+      <div>
+        <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 mb-2">کمربند جدید</label>
+        <select name="new_belt" class="input-field font-bold">
+          <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
+          <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
+          <option value="دان ۱">دان ۱</option><option value="دان ۲">دان ۲</option><option value="دان ۳">دان ۳</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-bold text-slate-600 dark:text-slate-300 mb-2">نتایج آزمون / یادداشت</label>
+        <textarea name="exam_results" rows="3" class="input-field" placeholder="مثلاً: نمره ۱۸ از ۲۰ - تکنیک‌ها عالی بود..."></textarea>
+      </div>
+      <button type="submit" class="w-full bg-emerald-600 text-white py-3.5 rounded-xl font-bold flex items-center justify-center gap-2"><i class="fa-solid fa-trophy"></i> ثبت ارتقا</button>
+    </form>
+  </div>
+</div>
+
+<!-- مودال‌های قبلی -->
 <div id="addStudentModal" class="modal">
   <div class="modal-content">
-    <div class="flex justify-between items-center mb-5 border-b pb-3">
-      <h2 class="text-lg font-black text-slate-800">افزودن هنرجو</h2>
-      <button onclick="closeModal('addStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">افزودن هنرجو</h2>
+      <button onclick="closeModal('addStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <input name="full_name" placeholder="نام و نام خانوادگی *" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی *" required class="input-field" dir="ltr">
-
-      <select name="age_group" class="input-field col-span-full bg-slate-100">
+      <select name="age_group" class="input-field col-span-full bg-slate-100 dark:bg-slate-700">
         <option value="child">کودک (زیر ۱۲ سال)</option>
         <option value="teen" selected>نوجوان (۱۲ تا ۱۸ سال)</option>
         <option value="adult">بزرگسال (بالای ۱۸ سال)</option>
       </select>
-
       <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
       <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
       <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
-
       <select name="belt_rank" class="input-field col-span-full">
-        <option value="سفید">کمربند سفید</option><option value="زرد">کمربند زرد</option><option value="سبز">کمربند سبز</option>
-        <option value="آبی">کمربند آبی</option><option value="قرمز">کمربند قرمز</option><option value="مشکی">کمربند مشکی</option>
+        <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
+        <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
       </select>
-      <input name="student_password" placeholder="رمز عبور ورود هنرجو *" required class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
+      <input name="student_password" placeholder="رمز عبور ورود هنرجو *" required class="input-field col-span-full bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300" dir="ltr">
       <input name="teacher_notes" placeholder="یادداشت برای هنرجو" class="input-field col-span-full">
-      <button type="submit" class="col-span-full bg-slate-800 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> ثبت هنرجو</button>
+      <button type="submit" class="col-span-full bg-slate-800 dark:bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> ثبت هنرجو</button>
     </form>
   </div>
 </div>
 
 <div id="editStudentModal" class="modal">
   <div class="modal-content">
-    <div class="flex justify-between items-center mb-5 border-b pb-3">
-      <h2 class="text-lg font-black text-slate-800">ویرایش هنرجو</h2>
-      <button onclick="closeModal('editStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">ویرایش هنرجو</h2>
+      <button onclick="closeModal('editStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="editStudentForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <input type="hidden" name="id">
       <input name="full_name" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی" class="input-field" dir="ltr">
-
-      <select name="age_group" class="input-field col-span-full bg-slate-100">
+      <select name="age_group" class="input-field col-span-full bg-slate-100 dark:bg-slate-700">
         <option value="child">کودک (زیر ۱۲ سال)</option>
         <option value="teen">نوجوان (۱۲ تا ۱۸ سال)</option>
         <option value="adult">بزرگسال (بالای ۱۸ سال)</option>
       </select>
-
       <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
       <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
       <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
-
       <select name="belt_rank" class="input-field col-span-full">
         <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
         <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
       </select>
-      <input name="student_password" placeholder="رمز عبور هنرجو" class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
+      <input name="student_password" placeholder="رمز عبور هنرجو" class="input-field col-span-full bg-blue-50 dark:bg-blue-900/30 border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300" dir="ltr">
       <input name="teacher_notes" placeholder="یادداشت برای هنرجو" class="input-field col-span-full">
       <button type="submit" class="col-span-full bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2">ذخیره تغییرات</button>
     </form>
@@ -319,20 +451,20 @@
 
 <div id="addPaymentModal" class="modal">
   <div class="modal-content">
-    <div class="flex justify-between items-center mb-5 border-b pb-3">
-      <h2 class="text-lg font-black text-slate-800">ثبت پرداخت جدید</h2>
-      <button onclick="closeModal('addPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">ثبت پرداخت جدید</h2>
+      <button onclick="closeModal('addPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="addPaymentForm" class="grid grid-cols-1 gap-3">
       <select name="student_id" required id="paymentStudentSelect" class="input-field font-bold"></select>
-      <input name="amount" type="number" placeholder="مبلغ (تومان) *" required class="input-field" dir="ltr">
+      <input name="amount" id="paymentAmountInput" type="number" placeholder="مبلغ (تومان) *" required class="input-field" dir="ltr">
       <input name="for_month" placeholder="ماه (مثلاً 1404/08) *" required class="input-field text-center">
       <select name="status" class="input-field">
         <option value="پرداخت شده">پرداخت شده ✅</option><option value="پرداخت نشده">پرداخت نشده ❌</option>
       </select>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 border-dashed text-center">
-        <label class="block text-xs font-bold text-slate-500 mb-2"><i class="fa-solid fa-camera"></i> افزودن تصویر رسید</label>
-        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700">
+      <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed text-center">
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2"><i class="fa-solid fa-camera"></i> افزودن تصویر رسید</label>
+        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 dark:text-slate-400 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300">
       </div>
       <button type="submit" class="bg-emerald-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-money-bill-transfer"></i> ثبت پرداخت</button>
     </form>
@@ -341,9 +473,9 @@
 
 <div id="editPaymentModal" class="modal">
   <div class="modal-content">
-    <div class="flex justify-between items-center mb-5 border-b pb-3">
-      <h2 class="text-lg font-black text-slate-800">ویرایش پرداخت</h2>
-      <button onclick="closeModal('editPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    <div class="flex justify-between items-center mb-5 border-b dark:border-slate-700 pb-3">
+      <h2 class="text-lg font-black text-slate-800 dark:text-white">ویرایش پرداخت</h2>
+      <button onclick="closeModal('editPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <form id="editPaymentForm" class="grid grid-cols-1 gap-3">
       <input type="hidden" name="id">
@@ -354,9 +486,9 @@
       <select name="status" class="input-field">
         <option value="پرداخت شده">پرداخت شده</option><option value="پرداخت نشده">پرداخت نشده</option>
       </select>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 border-dashed text-center">
-        <label class="block text-xs font-bold text-slate-500 mb-2">تغییر تصویر رسید (اختیاری)</label>
-        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700">
+      <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-xl border border-slate-200 dark:border-slate-700 border-dashed text-center">
+        <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">تغییر تصویر رسید (اختیاری)</label>
+        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 dark:text-slate-400 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 dark:file:bg-blue-900/50 file:text-blue-700 dark:file:text-blue-300">
       </div>
       <button type="submit" class="bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2">ذخیره تغییرات</button>
     </form>
@@ -369,8 +501,34 @@ const SUPABASE_URL = 'https://asjypzkvuwqwcatmddwu.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
 // =================================
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+// یک تایمر ایمنی: اگر به هر دلیلی (مثلاً قطعی اینترنت) برنامه نتوانست لود شود، بعد از ۵ ثانیه لودینگ بسته شود
+setTimeout(() => {
+  const loader = document.getElementById('loadingScreen');
+  if (loader && loader.style.display !== 'none') {
+    loader.style.opacity = '0';
+    loader.style.pointerEvents = 'none';
+    setTimeout(() => { loader.style.display = 'none'; }, 500);
+  }
+}, 5000);
 
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+let students = [], payments = [], attendance = []
+let currentTab = 'dashboard';
+let activeDate = new Date();
+let currentUserRole = null;
+let currentStudentIdInProfile = null;
+let defaultFee = localStorage.getItem('defaultFee') || '';
+
+const avatars = {
+  child: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#fef08a'/><path d='M30 70 Q50 90 70 70 L70 100 L30 100 Z' fill='#3b82f6'/><circle cx='50' cy='40' r='20' fill='#fcd34d'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 52 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
+  teen: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M25 70 L35 100 L65 100 L75 70 Z' fill='#ef4444'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M35 40 L25 30 M65 40 L75 30' stroke='#000' stroke-width='3'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 45 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
+  adult: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M20 70 L30 100 L70 100 L80 70 Z' fill='#000'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M28 30 Q50 20 72 30' stroke='#000' stroke-width='4' fill='none'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 50 L55 50' stroke='#000' stroke-width='3' fill='none'/></svg>`
+};
+
+function getAvatar(ageGroup) {
+  const svg = avatars[ageGroup] || avatars['teen'];
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 function hideLoading() {
   const loader = document.getElementById('loadingScreen');
@@ -381,27 +539,44 @@ function hideLoading() {
   }
 }
 
-
-let students = [], payments = [], attendance = []
-let currentTab = 'dashboard';
-let activeDate = new Date();
-let currentUserRole = null;
-
-// 🎨 آواتارهای SVG بر اساس رده سنی (اصلاح شده با تک کوتیشن تا با HTML تداخل نداشته باشد)
-const avatars = {
-  child: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#fef08a'/><path d='M30 70 Q50 90 70 70 L70 100 L30 100 Z' fill='#3b82f6'/><circle cx='50' cy='40' r='20' fill='#fcd34d'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 52 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
-  teen: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M25 70 L35 100 L65 100 L75 70 Z' fill='#ef4444'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M35 40 L25 30 M65 40 L75 30' stroke='#000' stroke-width='3'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 45 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
-  adult: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M20 70 L30 100 L70 100 L80 70 Z' fill='#000'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M28 30 Q50 20 72 30' stroke='#000' stroke-width='4' fill='none'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 50 L55 50' stroke='#000' stroke-width='3' fill='none'/></svg>`
-};
-
-// 🟢 تابع اصلاح شده برای تبدیل امن SVG به Data URI
-function getAvatar(ageGroup) {
-  const svg = avatars[ageGroup] || avatars['teen'];
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+function toggleDarkMode() {
+  const html = document.documentElement;
+  if (html.classList.contains('dark')) { html.classList.remove('dark'); localStorage.setItem('theme', 'light'); }
+  else { html.classList.add('dark'); localStorage.setItem('theme', 'dark'); }
 }
 
-function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = 'auto'; }
+function openModal(id) {
+  if (id === 'addPaymentModal' && defaultFee) {
+    const amountInput = document.getElementById('paymentAmountInput');
+    if (amountInput) amountInput.value = defaultFee;
+  }
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeModal(id) {
+  const modal = document.getElementById(id);
+  if (modal) {
+    modal.classList.remove('active');
+    document.body.style.overflow = 'auto';
+  }
+}
+
+// ---- Settings ----
+function openSettingsModal() {
+  const feeInput = document.getElementById('defaultFeeInput');
+  if(feeInput) feeInput.value = defaultFee;
+  openModal('settingsModal');
+}
+
+function saveSettings() {
+  defaultFee = document.getElementById('defaultFeeInput').value;
+  localStorage.setItem('defaultFee', defaultFee);
+  closeModal('settingsModal');
+  alert('تنظیمات با موفقیت ذخیره شد.');
+}
 
 // ---- Login Modes ----
 function setLoginMode(mode) {
@@ -414,13 +589,11 @@ function setLoginMode(mode) {
   if (mode === 'teacher') {
     tTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-blue-600 text-white shadow-sm";
     sTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white";
-    tForm.classList.remove('hidden');
-    sForm.classList.add('hidden');
+    tForm.classList.remove('hidden'); sForm.classList.add('hidden');
   } else {
     sTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm";
     tTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white";
-    sForm.classList.remove('hidden');
-    tForm.classList.add('hidden');
+    sForm.classList.remove('hidden'); tForm.classList.add('hidden');
   }
 }
 
@@ -442,12 +615,8 @@ async function checkSession() {
         showTab('dashboard');
       }
     }
-  } catch (error) {
-    console.error("Session check error:", error);
-  } finally {
-    // در هر شرایطی (چه لاگین باشد چه نباشد) لودینگ را ببند
-    hideLoading();
-  }
+  } catch (error) { console.error("Session error:", error); }
+  finally { hideLoading(); }
 }
 
 async function teacherLogin() {
@@ -465,9 +634,7 @@ async function teacherLogin() {
     currentUserRole = 'teacher';
     document.getElementById('loginScreen').classList.add('hidden')
     document.getElementById('appScreen').classList.remove('hidden')
-    await loadAll()
-    updateDateUI();
-    showTab('dashboard');
+    await loadAll(); updateDateUI(); showTab('dashboard');
   }
 }
 
@@ -480,31 +647,23 @@ async function studentLogin() {
 
   if(!nid || !pass) {
     document.getElementById('loginError').textContent = 'کد ملی و رمز عبور را وارد کنید';
-    btn.innerHTML = originalHtml;
-    return;
+    btn.innerHTML = originalHtml; return;
   }
 
   const { data: authData, error: authError } = await db.auth.signInAnonymously();
   if (authError) {
     document.getElementById('loginError').textContent = 'خطای سیستم: ' + authError.message;
-    btn.innerHTML = originalHtml;
-    return;
+    btn.innerHTML = originalHtml; return;
   }
 
-  const { data: studentId, error: loginError } = await db.rpc('student_login', {
-    p_national_id: nid,
-    p_password: pass
-  });
-
+  const { data: studentId, error: loginError } = await db.rpc('student_login', { p_national_id: nid, p_password: pass });
   if (loginError || !studentId) {
     await db.auth.signOut();
     document.getElementById('loginError').textContent = 'کد ملی یا رمز عبور اشتباه است';
-    btn.innerHTML = originalHtml;
-    return;
+    btn.innerHTML = originalHtml; return;
   }
 
   await db.rpc('bind_student_auth', { p_student_id: studentId });
-
   currentUserRole = 'student';
   document.getElementById('loginScreen').classList.add('hidden');
   await loadStudentDashboard(authData.user.id);
@@ -526,7 +685,8 @@ async function loadAll() {
 }
 
 function renderDashboard() {
-  document.getElementById('statTotalStudents').textContent = students.length.toLocaleString('fa-IR');
+  const statTotal = document.getElementById('statTotalStudents');
+  if(statTotal) statTotal.textContent = students.length.toLocaleString('fa-IR');
 
   const now = new Date();
   const currentMonth = now.getMonth();
@@ -535,41 +695,71 @@ function renderDashboard() {
   payments.forEach(p => {
     if(p.status === 'پرداخت شده' && p.paid_at) {
       const d = new Date(p.paid_at);
-      if(d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-        monthlyIncome += Number(p.amount);
-      }
+      if(d.getMonth() === currentMonth && d.getFullYear() === currentYear) monthlyIncome += Number(p.amount);
     }
   });
-  document.getElementById('statMonthlyIncome').textContent = monthlyIncome.toLocaleString('fa-IR') + ' تومان';
+  const statIncome = document.getElementById('statMonthlyIncome');
+  if(statIncome) statIncome.textContent = monthlyIncome.toLocaleString('fa-IR') + ' تومان';
 
+  // نمودار حضور
   const chartEl = document.getElementById('attendanceChart');
-  chartEl.innerHTML = '';
-  for (let i = 6; i >= 0; i--) {
-    let d = new Date();
-    d.setDate(d.getDate() - i);
-    let dateStr = d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  if (chartEl) {
+    chartEl.innerHTML = '';
+    for (let i = 6; i >= 0; i--) {
+      let d = new Date(); d.setDate(d.getDate() - i);
+      let dateStr = d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+      let presentCount = attendance.filter(a => a.date === dateStr && a.status === 'حاضر').length;
+      let heightPercent = students.length ? (presentCount / students.length) * 100 : 0;
+      chartEl.innerHTML += `
+        <div class="flex flex-col items-center flex-1 h-full justify-end group">
+          <div class="bar w-full max-w-[20px] bg-blue-100 dark:bg-slate-700 group-hover:bg-blue-500 rounded-t-sm relative" style="height: ${heightPercent}%">
+            <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-600 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity">${presentCount}</span>
+          </div>
+          <span class="text-[9px] text-slate-400 mt-1">${d.toLocaleDateString('fa-IR', { weekday: 'narrow' })}</span>
+        </div>`;
+    }
+  }
 
-    let presentCount = attendance.filter(a => a.date === dateStr && a.status === 'حاضر').length;
-    let heightPercent = students.length ? (presentCount / students.length) * 100 : 0;
-
-    chartEl.innerHTML += `
-      <div class="flex flex-col items-center flex-1 h-full justify-end group">
-        <div class="bar w-full max-w-[20px] bg-blue-100 group-hover:bg-blue-500 rounded-t-sm relative" style="height: ${heightPercent}%">
-          <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">${presentCount}</span>
-        </div>
-        <span class="text-[9px] text-slate-400 mt-1">${d.toLocaleDateString('fa-IR', { weekday: 'narrow' })}</span>
-      </div>
-    `;
+  // نمودار درآمد ۶ ماهه
+  const incomeChartEl = document.getElementById('incomeChart');
+  if (incomeChartEl) {
+    incomeChartEl.innerHTML = '';
+    let monthlyIncomes = [];
+    for (let i = 5; i >= 0; i--) {
+      let d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      let m = d.getMonth(); let y = d.getFullYear();
+      let mIncome = 0;
+      payments.forEach(p => {
+        if(p.status === 'پرداخت شده' && p.paid_at) {
+           const pd = new Date(p.paid_at);
+           if(pd.getMonth() === m && pd.getFullYear() === y) mIncome += Number(p.amount);
+        }
+      });
+      monthlyIncomes.push({ month: d.toLocaleDateString('fa-IR', { month: 'short' }), amount: mIncome });
+    }
+    const maxIncome = Math.max(...monthlyIncomes.map(m => m.amount), 1);
+    monthlyIncomes.forEach(m => {
+      let heightPercent = (m.amount / maxIncome) * 100;
+      incomeChartEl.innerHTML += `
+        <div class="flex flex-col items-center flex-1 h-full justify-end group">
+          <div class="bar w-full max-w-[20px] bg-emerald-100 dark:bg-slate-700 group-hover:bg-emerald-500 rounded-t-sm relative" style="height: ${heightPercent}%">
+            <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-600 dark:text-slate-300 opacity-0 group-hover:opacity-100 transition-opacity">${(m.amount/1000).toLocaleString('fa-IR')}k</span>
+          </div>
+          <span class="text-[9px] text-slate-400 mt-1">${m.month}</span>
+        </div>`;
+    });
   }
 
   const recEl = document.getElementById('recentPaymentsList');
-  if(!payments.length) recEl.innerHTML = '<p class="text-xs text-slate-400">داده‌ای موجود نیست</p>';
-  else recEl.innerHTML = payments.slice(0, 4).map(p => `
-    <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
-      <span class="text-xs font-bold text-slate-700">${p.students?.full_name || 'ناشناس'}</span>
-      <span class="text-[10px] font-bold ${p.status === 'پرداخت شده' ? 'text-emerald-600' : 'text-red-600'}">${Number(p.amount).toLocaleString('fa-IR')} تومان</span>
-    </div>
-  `).join('');
+  if(recEl) {
+    if(!payments.length) recEl.innerHTML = '<p class="text-xs text-slate-400">داده‌ای موجود نیست</p>';
+    else recEl.innerHTML = payments.slice(0, 4).map(p => `
+      <div class="flex justify-between items-center bg-slate-50 dark:bg-slate-800 p-2 rounded-lg">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">${p.students?.full_name || 'ناشناس'}</span>
+        <span class="text-[10px] font-bold ${p.status === 'پرداخت شده' ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}">${Number(p.amount).toLocaleString('fa-IR')} تومان</span>
+      </div>
+    `).join('');
+  }
 }
 
 // ---- Data (Student) ----
@@ -584,12 +774,12 @@ async function loadStudentDashboard(userId) {
   document.getElementById('studentAvatar').src = getAvatar(student.age_group);
   document.getElementById('studentTeacherNotes').textContent = student.teacher_notes || 'استاد هنوز یادداشتی ثبت نکرده است.';
 
-  const belts = ['سفید', 'زرد', 'سبز', 'آبی', 'قرمز', 'مشکی'];
+  const belts = ['سفید', 'زرد', 'سبز', 'آبی', 'قرمز', 'مشکی', 'دان ۱', 'دان ۲', 'دان ۳'];
   const currentIndex = belts.indexOf(student.belt_rank);
-  const nextBelt = belts[currentIndex + 1] || 'استاد بزرگ';
+  const nextBelt = belts[currentIndex + 1] || 'بالاترین درجه';
   const progressPercent = (currentIndex / (belts.length - 1)) * 100;
 
-  document.getElementById('studentNextBeltText').textContent = currentIndex < 5 ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
+  document.getElementById('studentNextBeltText').textContent = currentIndex < (belts.length-1) ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
   document.getElementById('studentProgressBar').style.width = `${progressPercent}%`;
 
   const { data: attData } = await db.from('attendance').select('*').eq('student_id', student.id).order('date', { ascending: false });
@@ -599,9 +789,9 @@ async function loadStudentDashboard(userId) {
   const attEl = document.getElementById('studentAttendanceList');
   if (!attData.length) attEl.innerHTML = '<p class="text-xs text-slate-400">سابقه‌ای ثبت نشده</p>';
   else attEl.innerHTML = attData.slice(0, 10).map(a => `
-    <div class="flex justify-between items-center text-xs border-b border-slate-50 pb-2">
-      <span class="text-slate-500" dir="ltr">${a.date}</span>
-      <span class="px-2 py-0.5 rounded font-bold ${a.status === 'حاضر' ? 'bg-emerald-50 text-emerald-600' : a.status === 'غایب' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}">${a.status}</span>
+    <div class="flex justify-between items-center text-xs border-b border-slate-50 dark:border-slate-700 pb-2">
+      <span class="text-slate-500 dark:text-slate-400" dir="ltr">${a.date}</span>
+      <span class="px-2 py-0.5 rounded font-bold ${a.status === 'حاضر' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : a.status === 'غایب' ? 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400' : 'bg-amber-50 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400'}">${a.status}</span>
     </div>
   `).join('');
 
@@ -613,12 +803,12 @@ async function loadStudentDashboard(userId) {
   const payEl = document.getElementById('studentPaymentsList');
   if (!payData.length) payEl.innerHTML = '<p class="text-xs text-slate-400">پرداختی ثبت نشده</p>';
   else payEl.innerHTML = payData.map(p => `
-    <div class="flex justify-between items-center text-xs border-b border-slate-50 pb-2">
+    <div class="flex justify-between items-center text-xs border-b border-slate-50 dark:border-slate-700 pb-2">
       <div>
-        <span class="text-slate-600 font-bold">${p.for_month}</span>
+        <span class="text-slate-600 dark:text-slate-300 font-bold">${p.for_month}</span>
         <span class="text-slate-400 mr-1">(${Number(p.amount).toLocaleString('fa-IR')} تومان)</span>
       </div>
-      <span class="px-2 py-0.5 rounded font-bold ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}">${p.status}</span>
+      <span class="px-2 py-0.5 rounded font-bold ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'}">${p.status}</span>
     </div>
   `).join('');
 }
@@ -627,10 +817,13 @@ async function loadStudentDashboard(userId) {
 function renderStudents() {
   const el = document.getElementById('studentsList')
   const sel = document.getElementById('paymentStudentSelect')
-  const search = document.getElementById('searchStudent').value.toLowerCase()
+  const searchEl = document.getElementById('searchStudent')
+  const search = searchEl ? searchEl.value.toLowerCase() : ''
 
   if (sel) sel.innerHTML = students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')
   const filtered = students.filter(s => s.full_name.toLowerCase().includes(search) || (s.national_id && s.national_id.includes(search)))
+
+  if (!el) return;
 
   if (!filtered.length) {
     el.innerHTML = '<div class="text-center p-8 text-slate-400"><i class="fa-solid fa-users-slash text-4xl mb-3 opacity-50"></i><p class="text-sm">هنرجویی یافت نشد</p></div>'
@@ -638,25 +831,30 @@ function renderStudents() {
   }
 
   const beltColors = {
-    'سفید': 'bg-slate-200 text-slate-800 border-slate-300', 'زرد': 'bg-yellow-100 text-yellow-800 border-yellow-300',
-    'سبز': 'bg-green-100 text-green-800 border-green-300', 'آبی': 'bg-blue-100 text-blue-800 border-blue-300',
-    'قرمز': 'bg-red-100 text-red-800 border-red-300', 'مشکی': 'bg-slate-800 text-white border-slate-900'
+    'سفید': 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600',
+    'زرد': 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800',
+    'سبز': 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800',
+    'آبی': 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800',
+    'قرمز': 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
+    'مشکی': 'bg-slate-800 text-white border-slate-900 dark:bg-black dark:text-white dark:border-slate-800',
+    'دان ۱': 'bg-amber-500 text-white border-amber-600', 'دان ۲': 'bg-amber-600 text-white border-amber-700', 'دان ۳': 'bg-amber-700 text-white border-amber-800'
   }
 
   el.innerHTML = filtered.map(s => {
-    let callLink = '';
+    let contactBtns = '';
     if (s.phone || s.parent_phone) {
-      callLink = `<a href="tel:${s.phone || s.parent_phone}" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-colors"><i class="fa-solid fa-phone text-sm"></i></a>`;
+      contactBtns = `<a href="tel:${s.phone || s.parent_phone}" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors" title="تماس"><i class="fa-solid fa-phone text-sm"></i></a>
+      <button onclick="sendSMS('${s.parent_phone || s.phone}', '${s.full_name}')" class="w-9 h-9 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors" title="پیامک"><i class="fa-solid fa-comment-dots text-sm"></i></button>`;
     }
     const bColor = beltColors[s.belt_rank] || beltColors['سفید'];
     const avatarUrl = getAvatar(s.age_group);
 
     return `
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
-      <div class="flex items-center gap-3">
-        <img src="${avatarUrl}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 object-cover">
+    <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center transition-colors">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="openStudentProfile(${s.id})">
+        <img src="${avatarUrl}" class="w-12 h-12 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 object-cover">
         <div>
-          <p class="font-bold text-slate-800 text-sm">${s.full_name}</p>
+          <p class="font-bold text-slate-800 dark:text-white text-sm">${s.full_name}</p>
           <div class="flex items-center gap-2 mt-1.5">
             <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${bColor}">${s.belt_rank}</span>
             ${s.height || s.weight ? `<span class="text-[10px] text-slate-400">${s.height||''}${s.height&&s.weight?'/':''}${s.weight||''}</span>` : ''}
@@ -664,27 +862,20 @@ function renderStudents() {
         </div>
       </div>
       <div class="flex gap-1.5">
-        ${callLink}
-        <button onclick="openEditStudent(${s.id})" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors"><i class="fa-solid fa-pen text-sm"></i></button>
-        <button onclick="deleteStudent(${s.id})" class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash text-sm"></i></button>
+        ${contactBtns}
+        <button onclick="openEditStudent(${s.id})" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"><i class="fa-solid fa-pen text-sm"></i></button>
+        <button onclick="deleteStudent(${s.id})" class="w-9 h-9 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash text-sm"></i></button>
       </div>
     </div>
   `}).join('')
 }
 
-
-
-
-async function deleteStudent(id) {
-  if (!confirm('آیا از حذف این هنرجو مطمئن هستید؟ تمام سوابق حضور و پرداخت‌های او نیز پاک می‌شود.')) return;
-
-  const { error } = await db.from('students').delete().eq('id', id);
-
-  if (error) alert('خطا در حذف: ' + error.message);
-  else await loadAll(); // لیست را آپدیت می‌کند
+function sendSMS(phone, name) {
+  if(!phone) return alert('شماره تلفنی برای این هنرجو ثبت نشده است.');
+  const message = `سلام، والدین ${name} عزیز. پیام از طرف مدیریت کلاس تکواندو. `;
+  const encodedMessage = encodeURIComponent(message);
+  window.location.href = `sms:${phone}?body=${encodedMessage}`;
 }
-
-
 
 async function addStudent(e) {
   e.preventDefault()
@@ -717,7 +908,7 @@ function openEditStudent(id) {
   openModal('editStudentModal');
 }
 
-document.getElementById('editStudentForm').addEventListener('submit', async (e) => {
+document.getElementById('editStudentForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
   const { error } = await db.from('students').update({
@@ -732,51 +923,146 @@ document.getElementById('editStudentForm').addEventListener('submit', async (e) 
   else { closeModal('editStudentModal'); await loadAll(); }
 });
 
+async function deleteStudent(id) {
+  if (!confirm('آیا از حذف این هنرجو مطمئن هستید؟ تمام سوابق حضور و پرداخت‌های او نیز پاک می‌شود.')) return;
+  const { error } = await db.from('students').delete().eq('id', id);
+  if (error) alert('خطا در حذف: ' + error.message);
+  else await loadAll();
+}
+
+// ---- Profile & Belt Promotion ----
+function openStudentProfile(id) {
+  const s = students.find(x => x.id === id);
+  if(!s) return;
+  currentStudentIdInProfile = id;
+
+  document.getElementById('profileAvatar').src = getAvatar(s.age_group);
+  document.getElementById('profileName').textContent = s.full_name;
+
+  const bColor = 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800';
+  const beltEl = document.getElementById('profileBelt');
+  beltEl.textContent = s.belt_rank;
+  beltEl.className = `text-sm font-bold mt-1 px-3 py-1 rounded-full ${bColor}`;
+
+  document.getElementById('profileFatherName').textContent = s.father_name || '—';
+  document.getElementById('profileNationalId').textContent = s.national_id || '—';
+  document.getElementById('profilePhone').textContent = s.phone || s.parent_phone || '—';
+  document.getElementById('profileBody').textContent = `${s.height || '—'} cm / ${s.weight || '—'} kg`;
+  document.getElementById('profileExamResults').textContent = s.exam_results || 'ثبت نشده';
+
+  const attData = attendance.filter(a => a.student_id === s.id);
+  const presentCount = attData.filter(a => a.status === 'حاضر').length;
+  const absentCount = attData.filter(a => a.status === 'غایب').length;
+  const totalCount = presentCount + absentCount;
+  const rate = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
+
+  document.getElementById('profileTotalPresent').textContent = presentCount.toLocaleString('fa-IR');
+  document.getElementById('profileAttendanceRate').textContent = rate.toLocaleString('fa-IR') + '%';
+
+  openModal('studentProfileModal');
+}
+
+function openEditStudentFromProfile() {
+  closeModal('studentProfileModal');
+  openEditStudent(currentStudentIdInProfile);
+}
+
+function openPromoteBeltModal() {
+  closeModal('studentProfileModal');
+  const s = students.find(x => x.id === currentStudentIdInProfile);
+  const form = document.getElementById('promoteBeltForm');
+  form.id.value = s.id;
+  form.new_belt.value = s.belt_rank;
+  form.exam_results.value = s.exam_results || '';
+  openModal('promoteBeltModal');
+}
+
+document.getElementById('promoteBeltForm')?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const btn = f.querySelector('button[type="submit"]');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ثبت...';
+
+  const { error } = await db.from('students').update({
+    belt_rank: f.new_belt.value,
+    exam_results: f.exam_results.value
+  }).eq('id', f.id.value);
+
+  if (error) alert('خطا: ' + error.message);
+  else {
+    closeModal('promoteBeltModal');
+    await loadAll();
+    showBeltPromotionCelebration(students.find(s => s.id == f.id.value).full_name, f.new_belt.value);
+  }
+  btn.innerHTML = original;
+});
+
+function showBeltPromotionCelebration(name, belt) {
+  const colors = ['#f59e0b', '#3b82f6', '#10b981', '#ef4444', '#8b5cf6'];
+  for(let i=0; i<50; i++) {
+    let confetti = document.createElement('div');
+    confetti.className = 'fixed w-2 h-2 rounded-full z-[200] pointer-events-none';
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.top = '-10px';
+    confetti.style.transition = 'transform 2s linear, opacity 2s linear';
+    document.body.appendChild(confetti);
+    setTimeout(() => {
+      confetti.style.transform = `translateY(${window.innerHeight}px) rotate(${Math.random()*360}deg)`;
+      confetti.style.opacity = '0';
+    }, 50 + Math.random() * 500);
+    setTimeout(() => confetti.remove(), 3000);
+  }
+  setTimeout(() => {
+    alert(`🎉 تبریک! ${name} به کمربند ${belt} ارتقا یافت!`);
+  }, 500);
+}
+
 // ---- Teacher: Attendance ----
 function updateDateUI() {
   const dateStr = activeDate.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
   const dayStr = activeDate.toLocaleDateString('fa-IR', { weekday: 'long' });
-  document.getElementById('currentDateDisplay').textContent = dateStr;
-  document.getElementById('currentDayDisplay').textContent = dayStr;
+  const dateDisplay = document.getElementById('currentDateDisplay');
+  const dayDisplay = document.getElementById('currentDayDisplay');
+  if(dateDisplay) dateDisplay.textContent = dateStr;
+  if(dayDisplay) dayDisplay.textContent = dayStr;
   renderAttendance();
 }
 
-function changeDay(offset) {
-  activeDate.setDate(activeDate.getDate() + offset);
-  updateDateUI();
-}
+function changeDay(offset) { activeDate.setDate(activeDate.getDate() + offset); updateDateUI(); }
 
 function renderAttendance() {
   const el = document.getElementById('attendanceList')
-  const search = document.getElementById('searchAttendance').value.toLowerCase()
-  const date = document.getElementById('currentDateDisplay').textContent;
+  const searchEl = document.getElementById('searchAttendance')
+  const search = searchEl ? searchEl.value.toLowerCase() : ''
+  const dateDisplay = document.getElementById('currentDateDisplay');
+  const date = dateDisplay ? dateDisplay.textContent : '';
 
+  if (!el) return;
   if (!students.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">ابتدا هنرجو اضافه کنید</div>'; return }
-
   const filtered = students.filter(s => s.full_name.toLowerCase().includes(search))
 
   el.innerHTML = filtered.map(s => {
     const rec = attendance.find(a => a.student_id === s.id && a.date === date)
     const st = rec ? rec.status : ''
-
     const getBtnCls = (v) => {
       const isActive = st === v;
-      if (!isActive) return 'text-slate-500 hover:bg-slate-200/50';
-      if (v === 'حاضر') return 'bg-white text-emerald-600 shadow-sm border border-slate-200';
-      if (v === 'غایب') return 'bg-white text-red-600 shadow-sm border border-slate-200';
-      return 'bg-white text-amber-500 shadow-sm border border-slate-200';
+      if (!isActive) return 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/50 dark:hover:bg-slate-700';
+      if (v === 'حاضر') return 'bg-white dark:bg-slate-600 text-emerald-600 dark:text-emerald-400 shadow-sm border border-slate-200 dark:border-slate-500';
+      if (v === 'غایب') return 'bg-white dark:bg-slate-600 text-red-600 dark:text-red-400 shadow-sm border border-slate-200 dark:border-slate-500';
+      return 'bg-white dark:bg-slate-600 text-amber-500 dark:text-amber-400 shadow-sm border border-slate-200 dark:border-slate-500';
     }
-
     return `
-      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-2">
+      <div class="bg-white dark:bg-slate-850 p-3 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex flex-col gap-2 transition-colors">
         <div class="flex items-center justify-between px-1">
            <div class="flex items-center gap-2">
-             <img src="${getAvatar(s.age_group)}" class="w-6 h-6 rounded-full bg-slate-100 object-cover">
-             <span class="font-bold text-slate-800 text-sm">${s.full_name}</span>
+             <img src="${getAvatar(s.age_group)}" class="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 object-cover">
+             <span class="font-bold text-slate-800 dark:text-white text-sm">${s.full_name}</span>
            </div>
            ${rec ? `<span class="text-[10px] font-bold ${st==='حاضر'?'text-emerald-500':st==='غایب'?'text-red-500':'text-amber-500'}">${st}</span>` : `<span class="text-[10px] font-bold text-slate-400">ثبت نشده</span>`}
         </div>
-        <div class="flex bg-slate-100 p-1 rounded-xl w-full">
+        <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl w-full">
           <button onclick="setAttendance(${s.id},'${date}','حاضر')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('حاضر')}"><i class="fa-solid fa-check"></i> حاضر</button>
           <button onclick="setAttendance(${s.id},'${date}','غایب')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('غایب')}"><i class="fa-solid fa-xmark"></i> غایب</button>
           <button onclick="setAttendance(${s.id},'${date}','مرخص')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('مرخص')}"><i class="fa-solid fa-clock"></i> مرخص</button>
@@ -800,10 +1086,10 @@ async function setAttendance(student_id, date, status) {
 }
 
 async function markAllPresent() {
-  const date = document.getElementById('currentDateDisplay').textContent;
+  const dateDisplay = document.getElementById('currentDateDisplay');
+  const date = dateDisplay ? dateDisplay.textContent : '';
   if(!students.length) return;
   if(!confirm('همه هنرجوها برای این تاریخ حاضر ثبت شوند؟')) return;
-
   const records = students.map(s => ({ student_id: s.id, date: date, status: 'حاضر' }));
   const { error } = await db.from('attendance').upsert(records, { onConflict: 'student_id,date' });
   if(error) alert('خطا: ' + error.message);
@@ -830,31 +1116,56 @@ async function uploadReceipt(file) {
 
 function renderPayments() {
   const el = document.getElementById('paymentsList')
+  const filterEl = document.getElementById('paymentFilter');
+  const filter = filterEl ? filterEl.value : 'all';
+
   let income = 0, debt = 0;
   payments.forEach(p => { if(p.status === 'پرداخت شده') income += Number(p.amount); else debt += Number(p.amount); });
-  document.getElementById('totalIncome').textContent = income.toLocaleString('fa-IR') + ' تومان';
-  document.getElementById('totalDebt').textContent = debt.toLocaleString('fa-IR') + ' تومان';
 
-  if (!payments.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">پرداختی ثبت نشده است</div>'; return }
+  const incEl = document.getElementById('totalIncome');
+  const debtEl = document.getElementById('totalDebt');
+  if(incEl) incEl.textContent = income.toLocaleString('fa-IR') + ' تومان';
+  if(debtEl) debtEl.textContent = debt.toLocaleString('fa-IR') + ' تومان';
 
-  el.innerHTML = payments.map(p => `
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
+  let filteredPayments = payments;
+  if (filter === 'unpaid') filteredPayments = payments.filter(p => p.status === 'پرداخت نشده');
+  if (filter === 'paid') filteredPayments = payments.filter(p => p.status === 'پرداخت شده');
+
+  if (!el) return;
+  if (!filteredPayments.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">موردی یافت نشد</div>'; return }
+
+  el.innerHTML = filteredPayments.map(p => `
+    <div class="bg-white dark:bg-slate-850 p-4 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 flex justify-between items-center transition-colors">
       <div class="flex items-center gap-3">
-         <div class="w-10 h-10 rounded-full ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'} flex items-center justify-center">
+         <div class="w-10 h-10 rounded-full ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/30 dark:text-emerald-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'} flex items-center justify-center">
             <i class="fa-solid ${p.status === 'پرداخت شده' ? 'fa-check-circle' : 'fa-clock'}"></i>
          </div>
          <div>
-            <p class="font-bold text-slate-800 text-sm">${p.students?.full_name || 'ناشناس'}</p>
-            <p class="text-[10px] text-slate-500 mt-1">${p.for_month} — ${Number(p.amount).toLocaleString('fa-IR')} تومان</p>
+            <p class="font-bold text-slate-800 dark:text-white text-sm">${p.students?.full_name || 'ناشناس'}</p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">${p.for_month} — ${Number(p.amount).toLocaleString('fa-IR')} تومان</p>
          </div>
       </div>
       <div class="flex gap-1.5">
-        ${p.receipt_url ? `<button onclick="window.open('${p.receipt_url}', '_blank')" class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-image text-xs"></i></button>` : ''}
-        <button onclick="openEditPayment(${p.id})" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
-        <button onclick="deletePayment(${p.id})" class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
+        ${p.receipt_url ? `<button onclick="window.open('${p.receipt_url}', '_blank')" class="w-8 h-8 rounded-full bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i class="fa-solid fa-image text-xs"></i></button>` : ''}
+        <button onclick="openEditPayment(${p.id})" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
+        <button onclick="deletePayment(${p.id})" class="w-8 h-8 rounded-full bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
       </div>
     </div>
   `).join('')
+}
+
+function exportToCSV() {
+  if(!payments.length) return alert('داده‌ای برای خروجی وجود ندارد');
+  let csv = '\uFEFF';
+  csv += 'نام هنرجو,مبلغ,ماه,وضعیت,تاریخ ثبت\n';
+  payments.forEach(p => {
+    csv += `"${p.students?.full_name || 'ناشناس'}","${p.amount}","${p.for_month}","${p.status}","${p.paid_at || ''}"\n`;
+  });
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `payments_${new Date().toISOString().split('T')[0]}.csv`;
+  link.click();
 }
 
 async function addPayment(e) {
@@ -886,7 +1197,7 @@ function openEditPayment(id) {
   form.receipt.value = ''; openModal('editPaymentModal');
 }
 
-document.getElementById('editPaymentForm').addEventListener('submit', async (e) => {
+document.getElementById('editPaymentForm')?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
   const btn = f.querySelector('button[type="submit"]');
@@ -915,19 +1226,22 @@ async function deletePayment(id) {
 function showTab(name) {
   currentTab = name;
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
-  document.getElementById('tab-' + name).classList.remove('hidden')
+  const tabEl = document.getElementById('tab-' + name);
+  if(tabEl) tabEl.classList.remove('hidden');
 
   const titles = { dashboard: 'داشبورد', students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
-  document.getElementById('headerTitle').textContent = titles[name];
+  const headerTitle = document.getElementById('headerTitle');
+  if(headerTitle) headerTitle.textContent = titles[name];
 
   document.querySelectorAll('.nav-btn').forEach(b => {
-    if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-blue-600 transition-colors";
-    else b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600 transition-colors";
+    if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-blue-600 dark:text-blue-400 transition-colors";
+    else b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors";
   })
-
   const fab = document.getElementById('fabBtn');
-  if (name === 'attendance' || name === 'dashboard') fab.classList.add('hidden');
-  else fab.classList.remove('hidden');
+  if (fab) {
+    if (name === 'attendance' || name === 'dashboard') fab.classList.add('hidden');
+    else fab.classList.remove('hidden');
+  }
 }
 
 function openFabAction() {
@@ -937,9 +1251,14 @@ function openFabAction() {
 
 // ---- Init ----
 window.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('addStudentForm').addEventListener('submit', addStudent)
-  document.getElementById('addPaymentForm').addEventListener('submit', addPayment)
-  checkSession()
+  try {
+    document.getElementById('addStudentForm')?.addEventListener('submit', addStudent)
+    document.getElementById('addPaymentForm')?.addEventListener('submit', addPayment)
+    checkSession()
+  } catch (e) {
+    console.error("Init error:", e);
+    hideLoading();
+  }
 })
 </script>
 </body>
