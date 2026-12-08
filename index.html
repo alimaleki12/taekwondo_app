@@ -11,7 +11,7 @@
 <style>
   body { font-family: 'Vazirmatn', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
   ::-webkit-scrollbar { display: none; }
-  
+
   .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
   .modal.active { display: flex; }
   .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); max-height: 90vh; overflow-y: auto; }
@@ -19,11 +19,25 @@
 
   .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; }
   .input-field:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
-  
+
   .bar { transition: height 0.5s ease; }
 </style>
 </head>
 <body class="text-slate-800 antialiased">
+
+
+<!-- ================= صفحه لودینگ ================= -->
+<div id="loadingScreen" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-slate-900 transition-opacity duration-500">
+    <div class="relative w-24 h-24 mb-6 flex items-center justify-center">
+      <!-- دایره چرخان -->
+      <div class="absolute inset-0 rounded-full border-4 border-slate-700 border-t-blue-500 animate-spin"></div>
+      <!-- آیکون وسط -->
+      <span class="text-4xl animate-pulse">🥋</span>
+    </div>
+    <h2 class="text-white text-lg font-bold animate-pulse">در حال بارگذاری سامانه...</h2>
+  </div>
+
+
 
 <!-- ================= صفحه ورود ================= -->
 <div id="loginScreen" class="min-h-screen flex items-center justify-center p-6 bg-slate-900 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
@@ -77,7 +91,7 @@
   </header>
 
   <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-    
+
     <section id="tab-dashboard" class="tab-content">
       <div class="grid grid-cols-2 gap-3 mb-5">
         <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
@@ -246,7 +260,7 @@
       <input name="full_name" placeholder="نام و نام خانوادگی *" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی *" required class="input-field" dir="ltr">
-      
+
       <select name="age_group" class="input-field col-span-full bg-slate-100">
         <option value="child">کودک (زیر ۱۲ سال)</option>
         <option value="teen" selected>نوجوان (۱۲ تا ۱۸ سال)</option>
@@ -257,7 +271,7 @@
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
       <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
       <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
-      
+
       <select name="belt_rank" class="input-field col-span-full">
         <option value="سفید">کمربند سفید</option><option value="زرد">کمربند زرد</option><option value="سبز">کمربند سبز</option>
         <option value="آبی">کمربند آبی</option><option value="قرمز">کمربند قرمز</option><option value="مشکی">کمربند مشکی</option>
@@ -280,7 +294,7 @@
       <input name="full_name" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی" class="input-field" dir="ltr">
-      
+
       <select name="age_group" class="input-field col-span-full bg-slate-100">
         <option value="child">کودک (زیر ۱۲ سال)</option>
         <option value="teen">نوجوان (۱۲ تا ۱۸ سال)</option>
@@ -291,7 +305,7 @@
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
       <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
       <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
-      
+
       <select name="belt_rank" class="input-field col-span-full">
         <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
         <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
@@ -356,9 +370,21 @@ const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
 // =================================
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+
+
+function hideLoading() {
+  const loader = document.getElementById('loadingScreen');
+  if (loader) {
+    loader.style.opacity = '0';
+    loader.style.pointerEvents = 'none';
+    setTimeout(() => { loader.style.display = 'none'; }, 500);
+  }
+}
+
+
 let students = [], payments = [], attendance = []
 let currentTab = 'dashboard';
-let activeDate = new Date(); 
+let activeDate = new Date();
 let currentUserRole = null;
 
 // 🎨 آواتارهای SVG بر اساس رده سنی (اصلاح شده با تک کوتیشن تا با HTML تداخل نداشته باشد)
@@ -400,20 +426,27 @@ function setLoginMode(mode) {
 
 // ---- Auth ----
 async function checkSession() {
-  const { data } = await db.auth.getSession()
-  if (data.session) {
-    const user = data.session.user;
-    if (user.is_anonymous) {
-      currentUserRole = 'student';
-      await loadStudentDashboard(user.id);
-    } else {
-      currentUserRole = 'teacher';
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-      await loadAll();
-      updateDateUI();
-      showTab('dashboard');
+  try {
+    const { data } = await db.auth.getSession()
+    if (data.session) {
+      const user = data.session.user;
+      if (user.is_anonymous) {
+        currentUserRole = 'student';
+        await loadStudentDashboard(user.id);
+      } else {
+        currentUserRole = 'teacher';
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appScreen').classList.remove('hidden');
+        await loadAll();
+        updateDateUI();
+        showTab('dashboard');
+      }
     }
+  } catch (error) {
+    console.error("Session check error:", error);
+  } finally {
+    // در هر شرایطی (چه لاگین باشد چه نباشد) لودینگ را ببند
+    hideLoading();
   }
 }
 
@@ -458,9 +491,9 @@ async function studentLogin() {
     return;
   }
 
-  const { data: studentId, error: loginError } = await db.rpc('student_login', { 
-    p_national_id: nid, 
-    p_password: pass 
+  const { data: studentId, error: loginError } = await db.rpc('student_login', {
+    p_national_id: nid,
+    p_password: pass
   });
 
   if (loginError || !studentId) {
@@ -494,7 +527,7 @@ async function loadAll() {
 
 function renderDashboard() {
   document.getElementById('statTotalStudents').textContent = students.length.toLocaleString('fa-IR');
-  
+
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -515,10 +548,10 @@ function renderDashboard() {
     let d = new Date();
     d.setDate(d.getDate() - i);
     let dateStr = d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
-    
+
     let presentCount = attendance.filter(a => a.date === dateStr && a.status === 'حاضر').length;
     let heightPercent = students.length ? (presentCount / students.length) * 100 : 0;
-    
+
     chartEl.innerHTML += `
       <div class="flex flex-col items-center flex-1 h-full justify-end group">
         <div class="bar w-full max-w-[20px] bg-blue-100 group-hover:bg-blue-500 rounded-t-sm relative" style="height: ${heightPercent}%">
@@ -542,7 +575,7 @@ function renderDashboard() {
 // ---- Data (Student) ----
 async function loadStudentDashboard(userId) {
   document.getElementById('studentDashboard').classList.remove('hidden');
-  
+
   const { data: student } = await db.from('students').select('*').eq('auth_user_id', userId).single();
   if (!student) { alert('خطا در بارگذاری'); logout(); return; }
 
@@ -555,7 +588,7 @@ async function loadStudentDashboard(userId) {
   const currentIndex = belts.indexOf(student.belt_rank);
   const nextBelt = belts[currentIndex + 1] || 'استاد بزرگ';
   const progressPercent = (currentIndex / (belts.length - 1)) * 100;
-  
+
   document.getElementById('studentNextBeltText').textContent = currentIndex < 5 ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
   document.getElementById('studentProgressBar').style.width = `${progressPercent}%`;
 
@@ -633,10 +666,25 @@ function renderStudents() {
       <div class="flex gap-1.5">
         ${callLink}
         <button onclick="openEditStudent(${s.id})" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors"><i class="fa-solid fa-pen text-sm"></i></button>
+        <button onclick="deleteStudent(${s.id})" class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-500 hover:text-white transition-colors"><i class="fa-solid fa-trash text-sm"></i></button>
       </div>
     </div>
   `}).join('')
 }
+
+
+
+
+async function deleteStudent(id) {
+  if (!confirm('آیا از حذف این هنرجو مطمئن هستید؟ تمام سوابق حضور و پرداخت‌های او نیز پاک می‌شود.')) return;
+
+  const { error } = await db.from('students').delete().eq('id', id);
+
+  if (error) alert('خطا در حذف: ' + error.message);
+  else await loadAll(); // لیست را آپدیت می‌کند
+}
+
+
 
 async function addStudent(e) {
   e.preventDefault()
@@ -647,7 +695,7 @@ async function addStudent(e) {
   const { error } = await db.from('students').insert({
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value, phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value,
     age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
     teacher_notes: f.teacher_notes.value || null,
     student_password: f.student_password.value, notes: null
@@ -662,7 +710,7 @@ function openEditStudent(id) {
   const form = document.getElementById('editStudentForm');
   form.id.value = s.id; form.full_name.value = s.full_name; form.father_name.value = s.father_name || '';
   form.national_id.value = s.national_id || ''; form.phone.value = s.phone || '';
-  form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank; 
+  form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank;
   form.age_group.value = s.age_group || 'teen'; form.height.value = s.height || ''; form.weight.value = s.weight || '';
   form.teacher_notes.value = s.teacher_notes || '';
   form.student_password.value = s.student_password || '';
@@ -675,7 +723,7 @@ document.getElementById('editStudentForm').addEventListener('submit', async (e) 
   const { error } = await db.from('students').update({
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value || null, phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value,
     age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
     teacher_notes: f.teacher_notes.value || null,
     student_password: f.student_password.value
@@ -702,7 +750,7 @@ function renderAttendance() {
   const el = document.getElementById('attendanceList')
   const search = document.getElementById('searchAttendance').value.toLowerCase()
   const date = document.getElementById('currentDateDisplay').textContent;
-  
+
   if (!students.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">ابتدا هنرجو اضافه کنید</div>'; return }
 
   const filtered = students.filter(s => s.full_name.toLowerCase().includes(search))
@@ -825,7 +873,7 @@ async function addPayment(e) {
     })
     if (error) alert('خطا: ' + error.message)
     else { f.reset(); closeModal('addPaymentModal'); await loadAll(); }
-  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); }
   finally { btn.innerHTML = originalHtml; }
 }
 
@@ -854,7 +902,7 @@ document.getElementById('editPaymentForm').addEventListener('submit', async (e) 
     }).eq('id', f.id.value);
     if (error) alert('خطا: ' + error.message);
     else { closeModal('editPaymentModal'); await loadAll(); }
-  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); }
   finally { btn.innerHTML = originalHtml; }
 });
 
@@ -868,7 +916,7 @@ function showTab(name) {
   currentTab = name;
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
   document.getElementById('tab-' + name).classList.remove('hidden')
-  
+
   const titles = { dashboard: 'داشبورد', students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
   document.getElementById('headerTitle').textContent = titles[name];
 
