@@ -2,191 +2,298 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>مدیریت کلاس تکواندو</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>مدیریت تکواندو</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  body { font-family: 'Vazirmatn', sans-serif; background-color: #f1f5f9; }
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
-  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-  .glass { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
-  .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; align-items: center; justify-content: center; padding: 1rem; }
+  body { font-family: 'Vazirmatn', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+  ::-webkit-scrollbar { display: none; }
+  
+  .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); z-index: 50; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
   .modal.active { display: flex; }
-  /* استایل دادن به اینپوت فایل */
-  input[type="file"]::file-selector-button {
-    border: none;
-    background: #e0e7ff;
-    color: #4338ca;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    margin-left: 1rem;
-    cursor: pointer;
-    font-family: 'Vazirmatn', sans-serif;
-    font-weight: bold;
-    transition: background 0.2s;
-  }
-  input[type="file"]::file-selector-button:hover {
-    background: #c7d2fe;
-  }
+  .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); max-height: 90vh; overflow-y: auto; }
+  .modal.active .modal-content { transform: translateY(0); }
+
+  .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; }
+  .input-field:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
 </style>
 </head>
 <body class="text-slate-800 antialiased">
 
-<!-- صفحه ورود -->
-<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 to-slate-800">
-  <div class="glass p-8 rounded-3xl shadow-2xl w-full max-w-sm relative overflow-hidden">
-    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-indigo-500"></div>
+<!-- ================= صفحه ورود ================= -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-6 bg-slate-900 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')]">
+  <div class="bg-white/10 backdrop-blur-xl p-8 rounded-3xl shadow-2xl w-full max-w-sm border border-white/20">
     <div class="text-center mb-8">
-      <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">🥋</div>
-      <h1 class="text-2xl font-black text-slate-800">ورود به سیستم</h1>
-      <p class="text-sm text-slate-500 mt-2">مدیریت کلاس تکواندو</p>
+      <div class="w-20 h-20 bg-gradient-to-tr from-blue-500 to-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-4xl shadow-lg transform rotate-3">🥋</div>
+      <h1 class="text-2xl font-black text-white">سامانه مدیریت تکواندو</h1>
     </div>
-    <input id="loginEmail" type="email" placeholder="ایمیل" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl mb-4 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" dir="ltr">
-    <input id="loginPassword" type="password" placeholder="رمز عبور" class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl mb-6 text-left focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" dir="ltr">
-    <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl font-bold shadow-lg shadow-blue-500/30 transition-all active:scale-95 flex items-center justify-center gap-2">
-      <i class="fa-solid fa-right-to-bracket"></i> ورود
-    </button>
-    <p id="loginError" class="text-red-500 text-sm mt-4 text-center font-medium"></p>
+
+    <!-- تب‌های ورود -->
+    <div class="flex bg-white/5 p-1 rounded-xl mb-6">
+      <button onclick="setLoginMode('teacher')" id="tabTeacher" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-blue-600 text-white shadow-sm">ورود استاد</button>
+      <button onclick="setLoginMode('student')" id="tabStudent" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white">ورود هنرجو</button>
+    </div>
+
+    <!-- فرم ورود استاد -->
+    <div id="teacherLoginForm">
+      <div class="space-y-4">
+        <input id="loginEmail" type="email" placeholder="ایمیل استاد" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-blue-500 transition-all" dir="ltr">
+        <input id="loginPassword" type="password" placeholder="رمز عبور" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-blue-500 transition-all" dir="ltr">
+      </div>
+      <button onclick="teacherLogin()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-xl font-bold mt-6 shadow-lg shadow-blue-500/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i> ورود
+      </button>
+    </div>
+
+    <!-- فرم ورود هنرجو (مخفی در ابتدا) -->
+    <div id="studentLoginForm" class="hidden">
+      <div class="space-y-4">
+        <input id="studentNationalId" type="text" placeholder="کد ملی" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-emerald-500 transition-all" dir="ltr">
+        <input id="studentPassword" type="password" placeholder="رمز عبور (از استاد بگیرید)" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-emerald-500 transition-all" dir="ltr">
+      </div>
+      <button onclick="studentLogin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-bold mt-6 shadow-lg shadow-emerald-500/30 transition-all active:scale-95 flex items-center justify-center gap-2">
+        <i class="fa-solid fa-user-graduate"></i> ورود هنرجو
+      </button>
+    </div>
+
+    <p id="loginError" class="text-red-400 text-sm mt-4 text-center font-medium"></p>
   </div>
 </div>
 
-<!-- اپ -->
-<div id="appScreen" class="hidden min-h-screen flex flex-col">
-  <header class="bg-slate-900 text-white px-4 py-4 shadow-md sticky top-0 z-20">
-    <div class="max-w-4xl mx-auto flex justify-between items-center">
-      <h1 class="text-xl font-bold flex items-center gap-2"><span class="text-2xl">🥋</span> مدیریت کلاس</h1>
-      <button onclick="logout()" class="bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white px-3 py-1.5 rounded-lg text-sm transition-all flex items-center gap-1">
-        <i class="fa-solid fa-power-off"></i> خروج
-      </button>
+<!-- ================= پنل استاد ================= -->
+<div id="appScreen" class="hidden h-[100dvh] flex flex-col bg-slate-50 relative">
+  <header class="bg-white px-5 py-4 shadow-sm z-10 flex justify-between items-center border-b border-slate-100">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl">🥋</div>
+      <div>
+        <h1 id="headerTitle" class="text-lg font-black text-slate-800">هنرجوها</h1>
+        <p class="text-xs text-slate-500 font-medium">پنل مدیریت استاد</p>
+      </div>
     </div>
+    <button onclick="logout()" class="w-10 h-10 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center">
+      <i class="fa-solid fa-power-off"></i>
+    </button>
   </header>
 
-  <nav class="bg-white shadow-sm sticky top-[68px] z-10 px-4 py-3">
-    <div class="max-w-4xl mx-auto flex bg-slate-100 p-1 rounded-xl">
-      <button onclick="showTab('students')" class="tab-btn flex-1 py-2 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-white bg-blue-600 shadow-sm" data-tab="students"><i class="fa-solid fa-users"></i> هنرجوها</button>
-      <button onclick="showTab('attendance')" class="tab-btn flex-1 py-2 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800" data-tab="attendance"><i class="fa-solid fa-clipboard-user"></i> حضور</button>
-      <button onclick="showTab('payments')" class="tab-btn flex-1 py-2 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800" data-tab="payments"><i class="fa-solid fa-wallet"></i> شهریه</button>
-    </div>
-  </nav>
-
-  <main class="flex-1 max-w-4xl mx-auto w-full p-4 pb-20">
-
-    <!-- هنرجوها -->
+  <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
     <section id="tab-students" class="tab-content">
-      <div class="relative mb-4">
-        <i class="fa-solid fa-search absolute right-3 top-3.5 text-slate-400"></i>
-        <input type="text" id="searchStudent" onkeyup="renderStudents()" placeholder="جستجوی هنرجو (نام یا کد ملی)..." class="w-full bg-white border border-slate-200 p-3 pr-10 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+      <div class="relative mb-5">
+        <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
+        <input type="text" id="searchStudent" onkeyup="renderStudents()" placeholder="جستجوی هنرجو..." class="w-full bg-white border border-slate-200 py-3 pr-12 pl-4 rounded-2xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium">
       </div>
-
-      <form id="addStudentForm" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <h2 class="text-lg font-bold text-slate-700 col-span-full mb-2 border-b pb-2">افزودن هنرجوی جدید</h2>
-        <input name="full_name" placeholder="نام و نام خانوادگی *" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
-        <input name="father_name" placeholder="نام پدر" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
-        <input name="national_id" placeholder="کد ملی" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full" dir="ltr">
-        <input name="phone" placeholder="تلفن هنرجو" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full" dir="ltr">
-        <input name="parent_phone" placeholder="تلفن والدین" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full" dir="ltr">
-        <select name="belt_rank" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full">
-          <option value="سفید">کمربند سفید</option><option value="زرد">کمربند زرد</option><option value="سبز">کمربند سبز</option>
-          <option value="آبی">کمربند آبی</option><option value="قرمز">کمربند قرمز</option><option value="مشکی">کمربند مشکی</option>
-        </select>
-        <input name="notes" placeholder="یادداشت (مصدومیت، شرایط خاص و...)" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 col-span-full w-full">
-        <button type="submit" class="col-span-full bg-slate-800 hover:bg-slate-900 text-white py-3 rounded-xl font-bold shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> ثبت هنرجو</button>
-      </form>
       <div id="studentsList" class="space-y-3"></div>
     </section>
 
-    <!-- حضور و غیاب -->
     <section id="tab-attendance" class="tab-content hidden">
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
-        <label class="block text-sm font-bold text-slate-600 mb-2">تاریخ جلسه (شمسی):</label>
-        <input id="attendanceDate" type="text" placeholder="1404/08/15" class="bg-slate-50 border border-slate-200 p-3 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-blue-500 font-sans text-center text-lg font-bold" dir="ltr">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-4">
+        <div class="flex justify-between items-center mb-4">
+          <button onclick="changeDay(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
+            <i class="fa-solid fa-chevron-right mb-1"></i><span>روز قبل</span>
+          </button>
+          <div class="text-center flex-1">
+            <div id="currentDateDisplay" class="text-lg font-black text-slate-800 tracking-wide" dir="ltr"></div>
+            <div id="currentDayDisplay" class="text-sm text-blue-600 font-bold mt-0.5"></div>
+          </div>
+          <button onclick="changeDay(1)" class="bg-slate-100 hover:bg-slate-200 text-slate-700 w-20 py-2.5 rounded-xl text-xs font-bold flex flex-col items-center justify-center transition-colors">
+            <i class="fa-solid fa-chevron-left mb-1"></i><span>روز بعد</span>
+          </button>
+        </div>
+        <button onclick="markAllPresent()" class="w-full bg-blue-50 text-blue-600 hover:bg-blue-100 py-3 rounded-xl text-sm font-bold transition-colors flex items-center justify-center gap-2 border border-blue-100">
+          <i class="fa-solid fa-check-double"></i> ثبت همه به عنوان حاضر
+        </button>
+      </div>
+      <div class="relative mb-4">
+        <i class="fa-solid fa-magnifying-glass absolute right-4 top-3.5 text-slate-400"></i>
+        <input type="text" id="searchAttendance" onkeyup="renderAttendance()" placeholder="جستجوی هنرجو..." class="w-full bg-white border border-slate-200 py-2.5 pr-11 pl-4 rounded-xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium">
       </div>
       <div id="attendanceList" class="space-y-3"></div>
     </section>
 
-    <!-- شهریه -->
     <section id="tab-payments" class="tab-content hidden">
-      <div class="grid grid-cols-2 gap-3 mb-6">
-        <div class="bg-emerald-500 text-white p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center">
-          <span class="text-sm opacity-90">کل دریافتی‌ها</span>
-          <span id="totalIncome" class="text-lg font-black mt-1">0 تومان</span>
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <i class="fa-solid fa-arrow-trend-up absolute -bottom-2 -left-2 text-4xl opacity-20"></i>
+          <span class="text-xs opacity-90 font-medium block mb-1">کل دریافتی‌ها</span>
+          <span id="totalIncome" class="text-lg font-black">0 تومان</span>
         </div>
-        <div class="bg-red-500 text-white p-4 rounded-2xl shadow-sm flex flex-col items-center justify-center">
-          <span class="text-sm opacity-90">کل معوقات</span>
-          <span id="totalDebt" class="text-lg font-black mt-1">0 تومان</span>
+        <div class="bg-gradient-to-br from-rose-500 to-red-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <i class="fa-solid fa-arrow-trend-down absolute -bottom-2 -left-2 text-4xl opacity-20"></i>
+          <span class="text-xs opacity-90 font-medium block mb-1">کل معوقات</span>
+          <span id="totalDebt" class="text-lg font-black">0 تومان</span>
         </div>
       </div>
-
-      <form id="addPaymentForm" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <h2 class="text-lg font-bold text-slate-700 col-span-full mb-2 border-b pb-2">ثبت پرداخت جدید</h2>
-        <select name="student_id" required id="paymentStudentSelect" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 col-span-full w-full font-bold"></select>
-        <input name="amount" type="number" placeholder="مبلغ (تومان) *" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full" dir="ltr">
-        <input name="for_month" placeholder="ماه (مثلاً 1404/08) *" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 w-full text-center">
-        <select name="status" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 col-span-full w-full">
-          <option value="پرداخت شده">پرداخت شده ✅</option><option value="پرداخت نشده">پرداخت نشده ❌</option>
-        </select>
-        <!-- فیلد آپلود عکس رسید -->
-        <div class="col-span-full">
-          <label class="block text-sm font-medium text-slate-600 mb-1"><i class="fa-solid fa-camera text-blue-500"></i> آپلود تصویر رسید (اختیاری):</label>
-          <input type="file" name="receipt" accept="image/*" class="w-full text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-        <button type="submit" class="col-span-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"><i class="fa-solid fa-money-bill-transfer"></i> ثبت پرداخت</button>
-      </form>
       <div id="paymentsList" class="space-y-3"></div>
     </section>
+  </main>
 
+  <button id="fabBtn" onclick="openFabAction()" class="absolute bottom-24 left-5 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg shadow-blue-600/40 flex items-center justify-center text-2xl transition-transform active:scale-90 z-20">
+    <i class="fa-solid fa-plus"></i>
+  </button>
+
+  <nav class="bg-white border-t border-slate-100 absolute bottom-0 w-full flex justify-around items-center pt-2 pb-6 px-2 z-20">
+    <button onclick="showTab('students')" class="nav-btn flex flex-col items-center gap-1 w-20 text-blue-600" data-tab="students">
+      <i class="fa-solid fa-users text-xl"></i><span class="text-[10px] font-bold">هنرجوها</span>
+    </button>
+    <button onclick="showTab('attendance')" class="nav-btn flex flex-col items-center gap-1 w-20 text-slate-400" data-tab="attendance">
+      <i class="fa-solid fa-clipboard-user text-xl"></i><span class="text-[10px] font-bold">حضور</span>
+    </button>
+    <button onclick="showTab('payments')" class="nav-btn flex flex-col items-center gap-1 w-20 text-slate-400" data-tab="payments">
+      <i class="fa-solid fa-wallet text-xl"></i><span class="text-[10px] font-bold">شهریه</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ================= داشبورد هنرجو (جدید) ================= -->
+<div id="studentDashboard" class="hidden min-h-screen bg-slate-50 pb-10">
+  <header class="bg-emerald-600 text-white px-5 py-6 rounded-b-3xl shadow-md mb-5 relative overflow-hidden">
+    <i class="fa-solid fa-user-ninja absolute -bottom-4 -left-4 text-8xl opacity-10"></i>
+    <div class="flex justify-between items-start">
+      <div>
+        <p class="text-emerald-100 text-sm mb-1">خوش آمدید،</p>
+        <h1 id="studentWelcomeName" class="text-2xl font-black mb-2">نام هنرجو</h1>
+        <div class="flex items-center gap-2 bg-emerald-700/50 inline-block px-3 py-1 rounded-lg text-sm">
+          <i class="fa-solid fa-award"></i> کمربند: <span id="studentWelcomeBelt" class="font-bold"></span>
+        </div>
+      </div>
+      <button onclick="logout()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-power-off"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="px-4 space-y-4">
+    <!-- کارت اطلاعات شخصی -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-2 gap-3">
+      <div><p class="text-xs text-slate-500">کد ملی</p><p id="studentInfoNid" class="font-bold text-sm" dir="ltr"></p></div>
+      <div><p class="text-xs text-slate-500">نام پدر</p><p id="studentInfoFather" class="font-bold text-sm"></p></div>
+      <div><p class="text-xs text-slate-500">تلفن هنرجو</p><p id="studentInfoPhone" class="font-bold text-sm" dir="ltr"></p></div>
+      <div><p class="text-xs text-slate-500">تلفن والدین</p><p id="studentInfoParent" class="font-bold text-sm" dir="ltr"></p></div>
+    </div>
+
+    <!-- خلاصه وضعیت -->
+    <div class="grid grid-cols-2 gap-3">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+        <p class="text-xs text-slate-500 mb-1">تعداد غیبت‌ها</p>
+        <p id="studentAbsences" class="text-2xl font-black text-red-500">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+        <p class="text-xs text-slate-500 mb-1">مانده بدهی</p>
+        <p id="studentDebt" class="text-lg font-black text-red-500" dir="ltr">0</p>
+      </div>
+    </div>
+
+    <!-- تاریخچه حضور -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
+      <div id="studentAttendanceList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
+
+    <!-- تاریخچه پرداخت -->
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i class="fa-solid fa-receipt text-blue-500 ml-1"></i> سابقه پرداخت‌ها</h2>
+      <div id="studentPaymentsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+    </div>
   </main>
 </div>
 
-<!-- 🟢 مودال ویرایش هنرجو -->
-<div id="editStudentModal" class="modal">
-  <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
-    <button onclick="closeModal('editStudentModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
-    <h2 class="text-xl font-bold mb-4 text-slate-800 border-b pb-2">ویرایش اطلاعات هنرجو</h2>
-    <form id="editStudentForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <input type="hidden" name="id">
-      <input name="full_name" required class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full sm:col-span-2" placeholder="نام کامل *">
-      <input name="father_name" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full" placeholder="نام پدر">
-      <input name="national_id" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full" placeholder="کد ملی" dir="ltr">
-      <input name="phone" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full" placeholder="تلفن هنرجو" dir="ltr">
-      <input name="parent_phone" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full" placeholder="تلفن والدین" dir="ltr">
-      <select name="belt_rank" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full">
-        <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
-        <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
+<!-- 🟢 مودال‌های استاد -->
+
+<!-- مودال افزودن هنرجو -->
+<div id="addStudentModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b pb-3">
+      <h2 class="text-lg font-black text-slate-800">افزودن هنرجو</h2>
+      <button onclick="closeModal('addStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="addStudentForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <input name="full_name" placeholder="نام و نام خانوادگی *" required class="input-field col-span-full">
+      <input name="father_name" placeholder="نام پدر" class="input-field">
+      <input name="national_id" placeholder="کد ملی *" required class="input-field" dir="ltr">
+      <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
+      <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
+      <select name="belt_rank" class="input-field col-span-full">
+        <option value="سفید">کمربند سفید</option><option value="زرد">کمربند زرد</option><option value="سبز">کمربند سبز</option>
+        <option value="آبی">کمربند آبی</option><option value="قرمز">کمربند قرمز</option><option value="مشکی">کمربند مشکی</option>
       </select>
-      <input name="notes" class="bg-slate-50 border border-slate-200 p-2 rounded-xl w-full sm:col-span-2" placeholder="یادداشت">
-      <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold mt-2 sm:col-span-2">ذخیره تغییرات</button>
+      <input name="student_password" placeholder="رمز عبور برای ورود هنرجو *" required class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
+      <input name="notes" placeholder="یادداشت" class="input-field col-span-full">
+      <button type="submit" class="col-span-full bg-slate-800 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> ثبت هنرجو</button>
     </form>
   </div>
 </div>
 
-<!-- 🟢 مودال ویرایش شهریه -->
+<!-- مودال ویرایش هنرجو -->
+<div id="editStudentModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b pb-3">
+      <h2 class="text-lg font-black text-slate-800">ویرایش هنرجو</h2>
+      <button onclick="closeModal('editStudentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="editStudentForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <input type="hidden" name="id">
+      <input name="full_name" required class="input-field col-span-full">
+      <input name="father_name" placeholder="نام پدر" class="input-field">
+      <input name="national_id" placeholder="کد ملی" class="input-field" dir="ltr">
+      <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
+      <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
+      <select name="belt_rank" class="input-field col-span-full">
+        <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
+        <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
+      </select>
+      <input name="student_password" placeholder="رمز عبور هنرجو" class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
+      <input name="notes" placeholder="یادداشت" class="input-field col-span-full">
+      <button type="submit" class="col-span-full bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2">ذخیره تغییرات</button>
+    </form>
+  </div>
+</div>
+
+<!-- مودال افزودن شهریه -->
+<div id="addPaymentModal" class="modal">
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b pb-3">
+      <h2 class="text-lg font-black text-slate-800">ثبت پرداخت جدید</h2>
+      <button onclick="closeModal('addPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <form id="addPaymentForm" class="grid grid-cols-1 gap-3">
+      <select name="student_id" required id="paymentStudentSelect" class="input-field font-bold"></select>
+      <input name="amount" type="number" placeholder="مبلغ (تومان) *" required class="input-field" dir="ltr">
+      <input name="for_month" placeholder="ماه (مثلاً 1404/08) *" required class="input-field text-center">
+      <select name="status" class="input-field">
+        <option value="پرداخت شده">پرداخت شده ✅</option><option value="پرداخت نشده">پرداخت نشده ❌</option>
+      </select>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 border-dashed text-center">
+        <label class="block text-xs font-bold text-slate-500 mb-2"><i class="fa-solid fa-camera"></i> افزودن تصویر رسید</label>
+        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700">
+      </div>
+      <button type="submit" class="bg-emerald-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-money-bill-transfer"></i> ثبت پرداخت</button>
+    </form>
+  </div>
+</div>
+
+<!-- مودال ویرایش شهریه -->
 <div id="editPaymentModal" class="modal">
-  <div class="bg-white rounded-3xl w-full max-w-md p-6 shadow-2xl relative">
-    <button onclick="closeModal('editPaymentModal')" class="absolute top-4 left-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-xl"></i></button>
-    <h2 class="text-xl font-bold mb-4 text-slate-800 border-b pb-2">ویرایش پرداخت</h2>
+  <div class="modal-content">
+    <div class="flex justify-between items-center mb-5 border-b pb-3">
+      <h2 class="text-lg font-black text-slate-800">ویرایش پرداخت</h2>
+      <button onclick="closeModal('editPaymentModal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
     <form id="editPaymentForm" class="grid grid-cols-1 gap-3">
       <input type="hidden" name="id">
       <input type="hidden" name="old_receipt_url">
-      <select name="student_id" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl w-full"></select>
-      <input name="amount" type="number" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl w-full" placeholder="مبلغ" dir="ltr">
-      <input name="for_month" required class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl w-full text-center" placeholder="ماه">
-      <select name="status" class="bg-slate-50 border border-slate-200 p-2.5 rounded-xl w-full">
-        <option value="پرداخت شده">پرداخت شده</option>
-        <option value="پرداخت نشده">پرداخت نشده</option>
+      <select name="student_id" required class="input-field font-bold"></select>
+      <input name="amount" type="number" required class="input-field" dir="ltr" placeholder="مبلغ">
+      <input name="for_month" required class="input-field text-center" placeholder="ماه">
+      <select name="status" class="input-field">
+        <option value="پرداخت شده">پرداخت شده</option><option value="پرداخت نشده">پرداخت نشده</option>
       </select>
-      <!-- فیلد تغییر عکس رسید -->
-      <div>
-        <label class="block text-sm font-medium text-slate-600 mb-1"><i class="fa-solid fa-camera text-blue-500"></i> تصویر رسید جدید (اختیاری):</label>
-        <input type="file" name="receipt" accept="image/*" class="w-full text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
-        <p class="text-xs text-slate-400 mt-1">اگر عکسی انتخاب نکنید، رسید قبلی حفظ می‌شود.</p>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 border-dashed text-center">
+        <label class="block text-xs font-bold text-slate-500 mb-2">تغییر تصویر رسید (اختیاری)</label>
+        <input type="file" name="receipt" accept="image/*" class="text-xs text-slate-500 w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-100 file:text-blue-700">
       </div>
-      <button type="submit" class="w-full bg-blue-600 text-white py-2.5 rounded-xl font-bold mt-2">ذخیره تغییرات</button>
+      <button type="submit" class="bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2">ذخیره تغییرات</button>
     </form>
   </div>
 </div>
@@ -199,38 +306,55 @@ const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
 let students = [], payments = [], attendance = []
+let currentTab = 'students';
+let activeDate = new Date(); 
+let currentUserRole = null; // 'teacher' یا 'student'
 
-// ---- توابع کمکی ----
-function getTodayShamsi() {
-  return new Date().toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
-}
-function openModal(id) { document.getElementById(id).classList.add('active'); }
-function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = 'auto'; }
 
-// 📸 تابع آپلود عکس به Supabase Storage
-async function uploadReceipt(file) {
-  if (!file) return null;
-  const fileExt = file.name.split('.').pop();
-  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-  
-  const { error: uploadError } = await db.storage.from('receipts').upload(fileName, file);
-  if (uploadError) throw uploadError;
+// ---- Login Modes ----
+function setLoginMode(mode) {
+  const tTab = document.getElementById('tabTeacher');
+  const sTab = document.getElementById('tabStudent');
+  const tForm = document.getElementById('teacherLoginForm');
+  const sForm = document.getElementById('studentLoginForm');
+  document.getElementById('loginError').textContent = '';
 
-  const { data } = db.storage.from('receipts').getPublicUrl(fileName);
-  return data.publicUrl;
+  if (mode === 'teacher') {
+    tTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-blue-600 text-white shadow-sm";
+    sTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white";
+    tForm.classList.remove('hidden');
+    sForm.classList.add('hidden');
+  } else {
+    sTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-emerald-600 text-white shadow-sm";
+    tTab.className = "flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white";
+    sForm.classList.remove('hidden');
+    tForm.classList.add('hidden');
+  }
 }
 
 // ---- Auth ----
 async function checkSession() {
   const { data } = await db.auth.getSession()
   if (data.session) {
-    document.getElementById('loginScreen').classList.add('hidden')
-    document.getElementById('appScreen').classList.remove('hidden')
-    await loadAll()
+    const user = data.session.user;
+    if (user.is_anonymous) {
+      // کاربر هنرجو است
+      currentUserRole = 'student';
+      await loadStudentDashboard(user.id);
+    } else {
+      // کاربر استاد است
+      currentUserRole = 'teacher';
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      await loadAll();
+      updateDateUI();
+    }
   }
 }
 
-async function login() {
+async function teacherLogin() {
   const btn = event.target;
   const originalHtml = btn.innerHTML;
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> صبر کنید...';
@@ -242,15 +366,63 @@ async function login() {
     document.getElementById('loginError').textContent = 'خطا: ' + error.message
     btn.innerHTML = originalHtml;
   } else {
+    currentUserRole = 'teacher';
     document.getElementById('loginScreen').classList.add('hidden')
     document.getElementById('appScreen').classList.remove('hidden')
     await loadAll()
+    updateDateUI();
   }
 }
 
-async function logout() { await db.auth.signOut(); location.reload(); }
+async function studentLogin() {
+  const btn = event.target;
+  const originalHtml = btn.innerHTML;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> بررسی...';
+  const nid = document.getElementById('studentNationalId').value;
+  const pass = document.getElementById('studentPassword').value;
 
-// ---- Data ----
+  if(!nid || !pass) {
+    document.getElementById('loginError').textContent = 'کد ملی و رمز عبور را وارد کنید';
+    btn.innerHTML = originalHtml;
+    return;
+  }
+
+  // ۱. ورود ناشناس
+  const { data: authData, error: authError } = await db.auth.signInAnonymously();
+  if (authError) {
+    document.getElementById('loginError').textContent = 'خطای سیستم: ' + authError.message;
+    btn.innerHTML = originalHtml;
+    return;
+  }
+
+  // ۲. چک کردن رمز عبور
+  const { data: studentId, error: loginError } = await db.rpc('student_login', { 
+    p_national_id: nid, 
+    p_password: pass 
+  });
+
+  if (loginError || !studentId) {
+    await db.auth.signOut();
+    document.getElementById('loginError').textContent = 'کد ملی یا رمز عبور اشتباه است';
+    btn.innerHTML = originalHtml;
+    return;
+  }
+
+  // ۳. اتصال کاربر ناشناس به رکورد هنرجو
+  await db.rpc('bind_student_auth', { p_student_id: studentId });
+
+  // ۴. ورود به داشبورد
+  currentUserRole = 'student';
+  document.getElementById('loginScreen').classList.add('hidden');
+  await loadStudentDashboard(authData.user.id);
+}
+
+async function logout() { 
+  await db.auth.signOut(); 
+  location.reload(); 
+}
+
+// ---- Data (Teacher) ----
 async function loadAll() {
   const [s, p, a] = await Promise.all([
     db.from('students').select('*').order('full_name'),
@@ -260,53 +432,103 @@ async function loadAll() {
   students = s.data || []
   payments = p.data || []
   attendance = a.data || []
-  renderStudents()
-  renderAttendance()
-  renderPayments()
+  renderStudents(); renderPayments();
 }
 
-// ---- Students ----
+// ---- Data (Student) ----
+async function loadStudentDashboard(userId) {
+  document.getElementById('studentDashboard').classList.remove('hidden');
+  
+  // گرفتن اطلاعات هنرجو (RLS تضمین می‌کند فقط رکورد خودش را برمی‌گرداند)
+  const { data: student } = await db.from('students').select('*').eq('auth_user_id', userId).single();
+  if (!student) {
+    alert('خطا در بارگذاری اطلاعات. لطفا دوباره وارد شوید.');
+    logout();
+    return;
+  }
+
+  document.getElementById('studentWelcomeName').textContent = student.full_name;
+  document.getElementById('studentWelcomeBelt').textContent = student.belt_rank;
+  document.getElementById('studentInfoNid').textContent = student.national_id || '—';
+  document.getElementById('studentInfoFather').textContent = student.father_name || '—';
+  document.getElementById('studentInfoPhone').textContent = student.phone || '—';
+  document.getElementById('studentInfoParent').textContent = student.parent_phone || '—';
+
+  // گرفتن حضور و غیاب
+  const { data: attData } = await db.from('attendance').select('*').eq('student_id', student.id).order('date', { ascending: false });
+  const absences = attData.filter(a => a.status === 'غایب').length;
+  document.getElementById('studentAbsences').textContent = absences.toLocaleString('fa-IR');
+
+  const attEl = document.getElementById('studentAttendanceList');
+  if (!attData.length) attEl.innerHTML = '<p class="text-xs text-slate-400">سابقه‌ای ثبت نشده</p>';
+  else attEl.innerHTML = attData.slice(0, 10).map(a => `
+    <div class="flex justify-between items-center text-xs border-b border-slate-50 pb-2">
+      <span class="text-slate-500" dir="ltr">${a.date}</span>
+      <span class="px-2 py-0.5 rounded font-bold ${a.status === 'حاضر' ? 'bg-emerald-50 text-emerald-600' : a.status === 'غایب' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}">${a.status}</span>
+    </div>
+  `).join('');
+
+  // گرفتن پرداخت‌ها
+  const { data: payData } = await db.from('payments').select('*').eq('student_id', student.id).order('paid_at', { ascending: false });
+  let totalDebt = 0;
+  payData.forEach(p => { if(p.status === 'پرداخت نشده') totalDebt += Number(p.amount); });
+  document.getElementById('studentDebt').textContent = totalDebt.toLocaleString('fa-IR') + ' تومان';
+
+  const payEl = document.getElementById('studentPaymentsList');
+  if (!payData.length) payEl.innerHTML = '<p class="text-xs text-slate-400">پرداختی ثبت نشده</p>';
+  else payEl.innerHTML = payData.map(p => `
+    <div class="flex justify-between items-center text-xs border-b border-slate-50 pb-2">
+      <div>
+        <span class="text-slate-600 font-bold">${p.for_month}</span>
+        <span class="text-slate-400 mr-1">(${Number(p.amount).toLocaleString('fa-IR')} تومان)</span>
+      </div>
+      <span class="px-2 py-0.5 rounded font-bold ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'}">${p.status}</span>
+    </div>
+  `).join('');
+}
+
+// ---- Teacher: Students ----
 function renderStudents() {
   const el = document.getElementById('studentsList')
   const sel = document.getElementById('paymentStudentSelect')
   const search = document.getElementById('searchStudent').value.toLowerCase()
 
   if (sel) sel.innerHTML = students.map(s => `<option value="${s.id}">${s.full_name}</option>`).join('')
-
-  const filtered = students.filter(s =>
-    s.full_name.toLowerCase().includes(search) ||
-    (s.national_id && s.national_id.includes(search))
-  )
+  const filtered = students.filter(s => s.full_name.toLowerCase().includes(search) || (s.national_id && s.national_id.includes(search)))
 
   if (!filtered.length) {
-    el.innerHTML = '<div class="text-center p-8 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400"><i class="fa-solid fa-users-slash text-4xl mb-3"></i><p>هنرجویی یافت نشد</p></div>'
+    el.innerHTML = '<div class="text-center p-8 text-slate-400"><i class="fa-solid fa-users-slash text-4xl mb-3 opacity-50"></i><p class="text-sm">هنرجویی یافت نشد</p></div>'
     return
+  }
+
+  const beltColors = {
+    'سفید': 'bg-slate-200 text-slate-800 border-slate-300', 'زرد': 'bg-yellow-100 text-yellow-800 border-yellow-300',
+    'سبز': 'bg-green-100 text-green-800 border-green-300', 'آبی': 'bg-blue-100 text-blue-800 border-blue-300',
+    'قرمز': 'bg-red-100 text-red-800 border-red-300', 'مشکی': 'bg-slate-800 text-white border-slate-900'
   }
 
   el.innerHTML = filtered.map(s => {
     let callLink = '';
-    let phoneToCall = s.phone || s.parent_phone;
-    if (phoneToCall) {
-      callLink = `<a href="tel:${phoneToCall}" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-500 hover:text-white transition-colors flex items-center justify-center" title="تماس"><i class="fa-solid fa-phone"></i></a>`;
+    if (s.phone || s.parent_phone) {
+      callLink = `<a href="tel:${s.phone || s.parent_phone}" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-colors"><i class="fa-solid fa-phone text-sm"></i></a>`;
     }
+    const bColor = beltColors[s.belt_rank] || beltColors['سفید'];
 
     return `
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center hover:shadow-md transition-shadow">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500"><i class="fa-solid fa-user"></i></div>
+        <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 text-lg font-black">${s.full_name.charAt(0)}</div>
         <div>
-          <p class="font-bold text-slate-800">${s.full_name} <span class="text-xs text-slate-400 font-normal">${s.father_name ? 'فرزند ' + s.father_name : ''}</span></p>
-          <div class="flex items-center gap-2 text-xs text-slate-500 mt-1 flex-wrap">
-            <span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-md font-medium">کمربند ${s.belt_rank}</span>
-            ${s.national_id ? `<span><i class="fa-solid fa-id-card text-[10px]"></i> ${s.national_id}</span>` : ''}
-            ${s.phone ? `<span dir="ltr"><i class="fa-solid fa-phone text-[10px]"></i> ${s.phone}</span>` : ''}
+          <p class="font-bold text-slate-800 text-sm">${s.full_name}</p>
+          <div class="flex items-center gap-2 mt-1.5">
+            <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${bColor}">${s.belt_rank}</span>
+            ${s.phone ? `<span class="text-[10px] text-slate-500 font-medium" dir="ltr">${s.phone}</span>` : ''}
           </div>
         </div>
       </div>
       <div class="flex gap-1.5">
         ${callLink}
-        <button onclick="openEditStudent(${s.id})" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-500 hover:text-white transition-colors flex items-center justify-center" title="ویرایش"><i class="fa-solid fa-pen"></i></button>
-        <button onclick="deleteStudent(${s.id})" class="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>
+        <button onclick="openEditStudent(${s.id})" class="w-9 h-9 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center hover:bg-blue-500 hover:text-white transition-colors"><i class="fa-solid fa-pen text-sm"></i></button>
       </div>
     </div>
   `}).join('')
@@ -319,30 +541,23 @@ async function addStudent(e) {
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ثبت...';
 
   const { error } = await db.from('students').insert({
-    full_name: f.full_name.value,
-    father_name: f.father_name.value || null,
-    national_id: f.national_id.value || null,
-    phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null,
-    belt_rank: f.belt_rank.value,
-    notes: f.notes.value || null
+    full_name: f.full_name.value, father_name: f.father_name.value || null,
+    national_id: f.national_id.value, phone: f.phone.value || null,
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
+    student_password: f.student_password.value, notes: f.notes.value || null
   })
   if (error) alert('خطا: ' + error.message)
-  else { f.reset(); await loadAll(); }
-  btn.innerHTML = '<i class="fa-solid fa-plus"></i> ثبت هنرجو';
+  else { f.reset(); closeModal('addStudentModal'); await loadAll(); }
+  btn.innerHTML = '<i class="fa-solid fa-check"></i> ثبت هنرجو';
 }
 
 function openEditStudent(id) {
   const s = students.find(x => x.id === id);
   const form = document.getElementById('editStudentForm');
-  form.id.value = s.id;
-  form.full_name.value = s.full_name;
-  form.father_name.value = s.father_name || '';
-  form.national_id.value = s.national_id || '';
-  form.phone.value = s.phone || '';
-  form.parent_phone.value = s.parent_phone || '';
-  form.belt_rank.value = s.belt_rank;
-  form.notes.value = s.notes || '';
+  form.id.value = s.id; form.full_name.value = s.full_name; form.father_name.value = s.father_name || '';
+  form.national_id.value = s.national_id || ''; form.phone.value = s.phone || '';
+  form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank; 
+  form.student_password.value = s.student_password || ''; form.notes.value = s.notes || '';
   openModal('editStudentModal');
 }
 
@@ -350,97 +565,132 @@ document.getElementById('editStudentForm').addEventListener('submit', async (e) 
   e.preventDefault();
   const f = e.target;
   const { error } = await db.from('students').update({
-    full_name: f.full_name.value,
-    father_name: f.father_name.value || null,
-    national_id: f.national_id.value || null,
-    phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null,
-    belt_rank: f.belt_rank.value,
-    notes: f.notes.value || null
+    full_name: f.full_name.value, father_name: f.father_name.value || null,
+    national_id: f.national_id.value || null, phone: f.phone.value || null,
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
+    student_password: f.student_password.value, notes: f.notes.value || null
   }).eq('id', f.id.value);
-
   if (error) alert('خطا: ' + error.message);
   else { closeModal('editStudentModal'); await loadAll(); }
 });
 
-async function deleteStudent(id) {
-  if (!confirm('حذف بشه؟ (حضور و پرداخت‌هاش هم پاک میشن)')) return
-  await db.from('students').delete().eq('id', id)
-  await loadAll()
+// ---- Teacher: Attendance ----
+function updateDateUI() {
+  const dateStr = activeDate.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const dayStr = activeDate.toLocaleDateString('fa-IR', { weekday: 'long' });
+  document.getElementById('currentDateDisplay').textContent = dateStr;
+  document.getElementById('currentDayDisplay').textContent = dayStr;
+  renderAttendance();
 }
 
-// ---- Attendance ----
+function changeDay(offset) {
+  activeDate.setDate(activeDate.getDate() + offset);
+  updateDateUI();
+}
+
 function renderAttendance() {
-  const date = document.getElementById('attendanceDate').value
   const el = document.getElementById('attendanceList')
-  if (!students.length) {
-    el.innerHTML = '<div class="text-center p-8 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400"><p>ابتدا هنرجو اضافه کنید</p></div>'
-    return
-  }
-  el.innerHTML = students.map(s => {
+  const search = document.getElementById('searchAttendance').value.toLowerCase()
+  const date = document.getElementById('currentDateDisplay').textContent;
+  
+  if (!students.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">ابتدا هنرجو اضافه کنید</div>'; return }
+
+  const filtered = students.filter(s => s.full_name.toLowerCase().includes(search))
+
+  el.innerHTML = filtered.map(s => {
     const rec = attendance.find(a => a.student_id === s.id && a.date === date)
     const st = rec ? rec.status : ''
-    const btnCls = (v) => {
-      const active = st === v;
-      const color = v === 'حاضر' ? 'emerald' : v === 'غایب' ? 'red' : 'amber';
-      return active ? `bg-${color}-500 text-white shadow-sm` : `bg-slate-100 text-slate-500 hover:bg-slate-200`;
+
+    const getBtnCls = (v) => {
+      const isActive = st === v;
+      if (!isActive) return 'text-slate-500 hover:bg-slate-200/50';
+      if (v === 'حاضر') return 'bg-white text-emerald-600 shadow-sm border border-slate-200';
+      if (v === 'غایب') return 'bg-white text-red-600 shadow-sm border border-slate-200';
+      return 'bg-white text-amber-500 shadow-sm border border-slate-200';
     }
+
     return `
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-3 justify-between items-center">
-        <span class="font-bold text-slate-800 flex items-center gap-2 w-full sm:w-auto">
-           <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-xs text-slate-500">${s.full_name.charAt(0)}</div>
-           ${s.full_name}
-        </span>
-        <div class="flex gap-2 w-full sm:w-auto">
-          <button onclick="setAttendance(${s.id},'${date}','حاضر')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1 ${btnCls('حاضر')}"><i class="fa-solid fa-check"></i> حاضر</button>
-          <button onclick="setAttendance(${s.id},'${date}','غایب')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1 ${btnCls('غایب')}"><i class="fa-solid fa-xmark"></i> غایب</button>
-          <button onclick="setAttendance(${s.id},'${date}','مرخص')" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-1 ${btnCls('مرخص')}"><i class="fa-solid fa-clock"></i> مرخص</button>
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-2 px-1">
+           <span class="font-bold text-slate-800 text-sm">${s.full_name}</span>
+           ${rec ? `<span class="text-[10px] font-bold ${st==='حاضر'?'text-emerald-500':st==='غایب'?'text-red-500':'text-amber-500'}">${st}</span>` : `<span class="text-[10px] font-bold text-slate-400">ثبت نشده</span>`}
+        </div>
+        <div class="flex bg-slate-100 p-1 rounded-xl w-full">
+          <button onclick="setAttendance(${s.id},'${date}','حاضر')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('حاضر')}"><i class="fa-solid fa-check"></i> حاضر</button>
+          <button onclick="setAttendance(${s.id},'${date}','غایب')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('غایب')}"><i class="fa-solid fa-xmark"></i> غایب</button>
+          <button onclick="setAttendance(${s.id},'${date}','مرخص')" class="flex-1 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${getBtnCls('مرخص')}"><i class="fa-solid fa-clock"></i> مرخص</button>
         </div>
       </div>`
   }).join('')
 }
 
 async function setAttendance(student_id, date, status) {
-  if(!date) return alert('لطفا تاریخ را وارد کنید');
-  await db.from('attendance').upsert({ student_id, date, status }, { onConflict: 'student_id,date' })
-  await loadAll()
+  const existing = attendance.find(a => a.student_id === student_id && a.date === date);
+  if (existing && existing.status === status) {
+    await db.from('attendance').delete().match({ student_id, date });
+    const idx = attendance.indexOf(existing);
+    if (idx > -1) attendance.splice(idx, 1);
+  } else {
+    await db.from('attendance').upsert({ student_id, date, status }, { onConflict: 'student_id,date' })
+    if (existing) existing.status = status;
+    else attendance.push({ student_id, date, status });
+  }
+  renderAttendance();
 }
 
-// ---- Payments ----
+async function markAllPresent() {
+  const date = document.getElementById('currentDateDisplay').textContent;
+  if(!students.length) return;
+  if(!confirm('همه هنرجوها برای این تاریخ حاضر ثبت شوند؟')) return;
+
+  const records = students.map(s => ({ student_id: s.id, date: date, status: 'حاضر' }));
+  const { error } = await db.from('attendance').upsert(records, { onConflict: 'student_id,date' });
+  if(error) alert('خطا: ' + error.message);
+  else {
+    records.forEach(r => {
+      const idx = attendance.findIndex(a => a.student_id === r.student_id && a.date === r.date);
+      if(idx > -1) attendance[idx] = r;
+      else attendance.push(r);
+    });
+    renderAttendance();
+  }
+}
+
+// ---- Teacher: Payments ----
+async function uploadReceipt(file) {
+  if (!file) return null;
+  const fileExt = file.name.split('.').pop();
+  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+  const { error: uploadError } = await db.storage.from('receipts').upload(fileName, file);
+  if (uploadError) throw uploadError;
+  const { data } = db.storage.from('receipts').getPublicUrl(fileName);
+  return data.publicUrl;
+}
+
 function renderPayments() {
   const el = document.getElementById('paymentsList')
-
   let income = 0, debt = 0;
-  payments.forEach(p => {
-    if(p.status === 'پرداخت شده') income += Number(p.amount);
-    else debt += Number(p.amount);
-  });
+  payments.forEach(p => { if(p.status === 'پرداخت شده') income += Number(p.amount); else debt += Number(p.amount); });
   document.getElementById('totalIncome').textContent = income.toLocaleString('fa-IR') + ' تومان';
   document.getElementById('totalDebt').textContent = debt.toLocaleString('fa-IR') + ' تومان';
 
-  if (!payments.length) {
-    el.innerHTML = '<div class="text-center p-8 bg-white rounded-2xl border border-dashed border-slate-300 text-slate-400"><p>پرداختی ثبت نشده است</p></div>'
-    return
-  }
+  if (!payments.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">پرداختی ثبت نشده است</div>'; return }
 
   el.innerHTML = payments.map(p => `
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center hover:shadow-md transition-shadow">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
       <div class="flex items-center gap-3">
          <div class="w-10 h-10 rounded-full ${p.status === 'پرداخت شده' ? 'bg-emerald-50 text-emerald-600' : 'bg-red-50 text-red-600'} flex items-center justify-center">
-            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <i class="fa-solid ${p.status === 'پرداخت شده' ? 'fa-check-circle' : 'fa-clock'}"></i>
          </div>
          <div>
-            <p class="font-bold text-slate-800">${p.students?.full_name || 'ناشناس'}</p>
-            <p class="text-xs text-slate-500 mt-1">ماه: ${p.for_month} — مبلغ: ${Number(p.amount).toLocaleString('fa-IR')} تومان</p>
-            <span class="text-[10px] px-2 py-0.5 rounded-md font-bold inline-block mt-1 ${p.status === 'پرداخت شده' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${p.status}</span>
+            <p class="font-bold text-slate-800 text-sm">${p.students?.full_name || 'ناشناس'}</p>
+            <p class="text-[10px] text-slate-500 mt-1">${p.for_month} — ${Number(p.amount).toLocaleString('fa-IR')} تومان</p>
          </div>
       </div>
       <div class="flex gap-1.5">
-        <!-- دکمه مشاهده عکس رسید (اگر وجود داشته باشد) -->
-        ${p.receipt_url ? `<button onclick="window.open('${p.receipt_url}', '_blank')" class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-500 hover:text-white transition-colors flex items-center justify-center" title="مشاهده رسید"><i class="fa-solid fa-image"></i></button>` : ''}
-        
-        <button onclick="openEditPayment(${p.id})" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 hover:bg-blue-500 hover:text-white transition-colors flex items-center justify-center" title="ویرایش"><i class="fa-solid fa-pen"></i></button>
-        <button onclick="deletePayment(${p.id})" class="w-8 h-8 rounded-full bg-red-50 text-red-600 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>
+        ${p.receipt_url ? `<button onclick="window.open('${p.receipt_url}', '_blank')" class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="fa-solid fa-image text-xs"></i></button>` : ''}
+        <button onclick="openEditPayment(${p.id})" class="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
+        <button onclick="deletePayment(${p.id})" class="w-8 h-8 rounded-full bg-red-50 text-red-600 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
       </div>
     </div>
   `).join('')
@@ -451,44 +701,28 @@ async function addPayment(e) {
   const f = e.target
   const btn = f.querySelector('button[type="submit"]');
   const originalHtml = btn.innerHTML;
-
   try {
     let receiptUrl = null;
     const file = f.receipt.files[0];
-    if (file) {
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> آپلود عکس...';
-      receiptUrl = await uploadReceipt(file);
-    }
-
+    if (file) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> آپلود...'; receiptUrl = await uploadReceipt(file); }
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ثبت...';
     const { error } = await db.from('payments').insert({
-      student_id: Number(f.student_id.value),
-      amount: Number(f.amount.value),
-      for_month: f.for_month.value,
-      status: f.status.value,
-      receipt_url: receiptUrl // ذخیره لینک عکس
+      student_id: Number(f.student_id.value), amount: Number(f.amount.value),
+      for_month: f.for_month.value, status: f.status.value, receipt_url: receiptUrl
     })
-    
-    if (error) alert('خطا در ثبت دیتابیس: ' + error.message)
-    else { f.reset(); await loadAll(); }
-  } catch (err) {
-    alert('خطا در آپلود عکس: ' + err.message);
-  } finally {
-    btn.innerHTML = originalHtml;
-  }
+    if (error) alert('خطا: ' + error.message)
+    else { f.reset(); closeModal('addPaymentModal'); await loadAll(); }
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
+  finally { btn.innerHTML = originalHtml; }
 }
 
 function openEditPayment(id) {
   const p = payments.find(x => x.id === id);
   const form = document.getElementById('editPaymentForm');
-  form.id.value = p.id;
-  form.old_receipt_url.value = p.receipt_url || ''; // ذخیره لینک قبلی
+  form.id.value = p.id; form.old_receipt_url.value = p.receipt_url || '';
   form.student_id.innerHTML = students.map(s => `<option value="${s.id}" ${s.id === p.student_id ? 'selected' : ''}>${s.full_name}</option>`).join('');
-  form.amount.value = p.amount;
-  form.for_month.value = p.for_month;
-  form.status.value = p.status;
-  form.receipt.value = ''; // پاک کردن فیلد فایل
-  openModal('editPaymentModal');
+  form.amount.value = p.amount; form.for_month.value = p.for_month; form.status.value = p.status;
+  form.receipt.value = ''; openModal('editPaymentModal');
 }
 
 document.getElementById('editPaymentForm').addEventListener('submit', async (e) => {
@@ -496,59 +730,54 @@ document.getElementById('editPaymentForm').addEventListener('submit', async (e) 
   const f = e.target;
   const btn = f.querySelector('button[type="submit"]');
   const originalHtml = btn.innerHTML;
-
   try {
-    let receiptUrl = f.old_receipt_url.value; // به صورت پیش‌فرض لینک قبلی
+    let receiptUrl = f.old_receipt_url.value;
     const file = f.receipt.files[0];
-    if (file) {
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> آپلود عکس...';
-      receiptUrl = await uploadReceipt(file);
-    }
-
+    if (file) { btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> آپلود...'; receiptUrl = await uploadReceipt(file); }
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ذخیره...';
     const { error } = await db.from('payments').update({
-      student_id: Number(f.student_id.value),
-      amount: Number(f.amount.value),
-      for_month: f.for_month.value,
-      status: f.status.value,
-      receipt_url: receiptUrl
+      student_id: Number(f.student_id.value), amount: Number(f.amount.value),
+      for_month: f.for_month.value, status: f.status.value, receipt_url: receiptUrl
     }).eq('id', f.id.value);
-
     if (error) alert('خطا: ' + error.message);
     else { closeModal('editPaymentModal'); await loadAll(); }
-  } catch (err) {
-    alert('خطا در آپلود عکس: ' + err.message);
-  } finally {
-    btn.innerHTML = originalHtml;
-  }
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
+  finally { btn.innerHTML = originalHtml; }
 });
 
 async function deletePayment(id) {
   if (!confirm('این پرداخت حذف شود؟')) return
-  await db.from('payments').delete().eq('id', id)
-  await loadAll()
+  await db.from('payments').delete().eq('id', id); await loadAll()
 }
 
 // ---- Tabs ----
 function showTab(name) {
+  currentTab = name;
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
   document.getElementById('tab-' + name).classList.remove('hidden')
-  document.querySelectorAll('.tab-btn').forEach(b => {
-    const on = b.dataset.tab === name
-    if (on) b.className = "tab-btn flex-1 py-2 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-white bg-blue-600 shadow-sm";
-    else b.className = "tab-btn flex-1 py-2 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-500 hover:text-slate-800";
+  
+  const titles = { students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
+  document.getElementById('headerTitle').textContent = titles[name];
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-20 text-blue-600 transition-colors";
+    else b.className = "nav-btn flex flex-col items-center gap-1 w-20 text-slate-400 hover:text-slate-600 transition-colors";
   })
+
+  const fab = document.getElementById('fabBtn');
+  if (name === 'attendance') fab.classList.add('hidden');
+  else fab.classList.remove('hidden');
+}
+
+function openFabAction() {
+  if (currentTab === 'students') openModal('addStudentModal');
+  else if (currentTab === 'payments') openModal('addPaymentModal');
 }
 
 // ---- Init ----
 window.addEventListener('DOMContentLoaded', () => {
-  const d = document.getElementById('attendanceDate')
-  d.value = getTodayShamsi()
-  d.addEventListener('change', renderAttendance)
-
   document.getElementById('addStudentForm').addEventListener('submit', addStudent)
   document.getElementById('addPaymentForm').addEventListener('submit', addPayment)
-
   checkSession()
 })
 </script>
