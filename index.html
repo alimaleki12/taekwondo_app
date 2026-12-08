@@ -20,7 +20,6 @@
   .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; }
   .input-field:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
   
-  /* استایل برای نمودار ساده */
   .bar { transition: height 0.5s ease; }
 </style>
 </head>
@@ -79,7 +78,6 @@
 
   <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
     
-    <!-- تب داشبورد (جدید) -->
     <section id="tab-dashboard" class="tab-content">
       <div class="grid grid-cols-2 gap-3 mb-5">
         <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
@@ -96,9 +94,7 @@
 
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-5">
         <h2 class="font-bold text-slate-800 mb-4"><i class="fa-solid fa-chart-simple text-blue-500 ml-1"></i> وضعیت حضور در ۷ روز گذشته</h2>
-        <div class="flex justify-between items-end h-32 gap-2" id="attendanceChart">
-          <!-- نمودار با JS پر میشه -->
-        </div>
+        <div class="flex justify-between items-end h-32 gap-2" id="attendanceChart"></div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
@@ -183,7 +179,7 @@
     <i class="fa-solid fa-user-ninja absolute -bottom-6 -left-6 text-9xl opacity-10"></i>
     <div class="flex justify-between items-start relative z-10">
       <div class="flex items-center gap-4">
-        <img id="studentAvatar" src="" alt="avatar" class="w-16 h-16 rounded-full border-4 border-white/30 shadow-md bg-white">
+        <img id="studentAvatar" src="" alt="avatar" class="w-16 h-16 rounded-full border-4 border-white/30 shadow-md bg-white object-cover">
         <div>
           <p class="text-emerald-100 text-xs mb-1">خوش آمدید،</p>
           <h1 id="studentWelcomeName" class="text-xl font-black mb-1">نام هنرجو</h1>
@@ -199,8 +195,6 @@
   </header>
 
   <main class="px-4 space-y-4">
-    
-    <!-- پیشرفت کمربند -->
     <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
       <div class="flex justify-between items-center mb-2">
         <h2 class="font-bold text-slate-800 text-sm">مسیر پیشرفت (کمربند بعدی)</h2>
@@ -212,13 +206,11 @@
       <p class="text-[10px] text-slate-400 text-left mt-1">پیشرفت شما در مسیر</p>
     </div>
 
-    <!-- یادداشت استاد -->
     <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 shadow-sm">
       <h2 class="font-bold text-amber-800 mb-2 text-sm flex items-center gap-2"><i class="fa-solid fa-pen-clip"></i> یادداشت استاد</h2>
       <p id="studentTeacherNotes" class="text-sm text-amber-900 leading-relaxed">یادداشتی ثبت نشده است.</p>
     </div>
 
-    <!-- آمار و اطلاعات -->
     <div class="grid grid-cols-2 gap-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
         <p class="text-xs text-slate-500 mb-1">تعداد غیبت‌ها</p>
@@ -230,7 +222,6 @@
       </div>
     </div>
 
-    <!-- تاریخچه‌ها -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
       <h2 class="font-bold text-slate-800 mb-3 border-b pb-2 text-sm"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
       <div id="studentAttendanceList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
@@ -243,7 +234,7 @@
   </main>
 </div>
 
-<!-- 🟢 مودال‌های استاد -->
+<!-- 🟢 مودال‌ها -->
 
 <div id="addStudentModal" class="modal">
   <div class="modal-content">
@@ -370,15 +361,17 @@ let currentTab = 'dashboard';
 let activeDate = new Date(); 
 let currentUserRole = null;
 
-// 🎨 آواتارهای SVG بر اساس رده سنی (این کدها عکس‌های برداری هستند)
+// 🎨 آواتارهای SVG بر اساس رده سنی (اصلاح شده با تک کوتیشن تا با HTML تداخل نداشته باشد)
 const avatars = {
-  child: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23fef08a"/><path d="M30 70 Q50 90 70 70 L70 100 L30 100 Z" fill="%233b82f6"/><circle cx="50" cy="40" r="20" fill="%23fcd34d"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 48 Q50 52 55 48" stroke="%23000" stroke-width="2" fill="none"/></svg>`,
-  teen: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23e2e8f0"/><path d="M25 70 L35 100 L65 100 L75 70 Z" fill="%23ef4444"/><circle cx="50" cy="40" r="22" fill="%23fcd34d"/><path d="M35 40 L25 30 M65 40 L75 30" stroke="%23000" stroke-width="3"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 48 Q50 45 55 48" stroke="%23000" stroke-width="2" fill="none"/></svg>`,
-  adult: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23e2e8f0"/><path d="M20 70 L30 100 L70 100 L80 70 Z" fill="%23000"/><circle cx="50" cy="40" r="22" fill="%23fcd34d"/><path d="M28 30 Q50 20 72 30" stroke="%23000" stroke-width="4" fill="none"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 50 L55 50" stroke="%23000" stroke-width="3" fill="none"/></svg>`
+  child: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#fef08a'/><path d='M30 70 Q50 90 70 70 L70 100 L30 100 Z' fill='#3b82f6'/><circle cx='50' cy='40' r='20' fill='#fcd34d'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 52 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
+  teen: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M25 70 L35 100 L65 100 L75 70 Z' fill='#ef4444'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M35 40 L25 30 M65 40 L75 30' stroke='#000' stroke-width='3'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 48 Q50 45 55 48' stroke='#000' stroke-width='2' fill='none'/></svg>`,
+  adult: `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='#e2e8f0'/><path d='M20 70 L30 100 L70 100 L80 70 Z' fill='#000'/><circle cx='50' cy='40' r='22' fill='#fcd34d'/><path d='M28 30 Q50 20 72 30' stroke='#000' stroke-width='4' fill='none'/><circle cx='42' cy='38' r='3' fill='#000'/><circle cx='58' cy='38' r='3' fill='#000'/><path d='M45 50 L55 50' stroke='#000' stroke-width='3' fill='none'/></svg>`
 };
 
+// 🟢 تابع اصلاح شده برای تبدیل امن SVG به Data URI
 function getAvatar(ageGroup) {
-  return avatars[ageGroup] || avatars['teen'];
+  const svg = avatars[ageGroup] || avatars['teen'];
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
@@ -502,7 +495,6 @@ async function loadAll() {
 function renderDashboard() {
   document.getElementById('statTotalStudents').textContent = students.length.toLocaleString('fa-IR');
   
-  // محاسبه درآمد این ماه (بر اساس تاریخ میلادی سیستم)
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -517,7 +509,6 @@ function renderDashboard() {
   });
   document.getElementById('statMonthlyIncome').textContent = monthlyIncome.toLocaleString('fa-IR') + ' تومان';
 
-  // نمودار ساده ۷ روز اخیر
   const chartEl = document.getElementById('attendanceChart');
   chartEl.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
@@ -525,7 +516,6 @@ function renderDashboard() {
     d.setDate(d.getDate() - i);
     let dateStr = d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
     
-    // تعداد حاضران در این روز
     let presentCount = attendance.filter(a => a.date === dateStr && a.status === 'حاضر').length;
     let heightPercent = students.length ? (presentCount / students.length) * 100 : 0;
     
@@ -539,7 +529,6 @@ function renderDashboard() {
     `;
   }
 
-  // آخرین پرداخت‌ها
   const recEl = document.getElementById('recentPaymentsList');
   if(!payments.length) recEl.innerHTML = '<p class="text-xs text-slate-400">داده‌ای موجود نیست</p>';
   else recEl.innerHTML = payments.slice(0, 4).map(p => `
@@ -557,13 +546,11 @@ async function loadStudentDashboard(userId) {
   const { data: student } = await db.from('students').select('*').eq('auth_user_id', userId).single();
   if (!student) { alert('خطا در بارگذاری'); logout(); return; }
 
-  // تنظیم هدر
   document.getElementById('studentWelcomeName').textContent = student.full_name;
   document.getElementById('studentWelcomeBelt').textContent = student.belt_rank;
   document.getElementById('studentAvatar').src = getAvatar(student.age_group);
   document.getElementById('studentTeacherNotes').textContent = student.teacher_notes || 'استاد هنوز یادداشتی ثبت نکرده است.';
 
-  // پیشرفت کمربند
   const belts = ['سفید', 'زرد', 'سبز', 'آبی', 'قرمز', 'مشکی'];
   const currentIndex = belts.indexOf(student.belt_rank);
   const nextBelt = belts[currentIndex + 1] || 'استاد بزرگ';
@@ -572,7 +559,6 @@ async function loadStudentDashboard(userId) {
   document.getElementById('studentNextBeltText').textContent = currentIndex < 5 ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
   document.getElementById('studentProgressBar').style.width = `${progressPercent}%`;
 
-  // گرفتن حضور و غیاب
   const { data: attData } = await db.from('attendance').select('*').eq('student_id', student.id).order('date', { ascending: false });
   const absences = attData.filter(a => a.status === 'غایب').length;
   document.getElementById('studentAbsences').textContent = absences.toLocaleString('fa-IR');
@@ -586,7 +572,6 @@ async function loadStudentDashboard(userId) {
     </div>
   `).join('');
 
-  // گرفتن پرداخت‌ها
   const { data: payData } = await db.from('payments').select('*').eq('student_id', student.id).order('paid_at', { ascending: false });
   let totalDebt = 0;
   payData.forEach(p => { if(p.status === 'پرداخت نشده') totalDebt += Number(p.amount); });
@@ -631,11 +616,12 @@ function renderStudents() {
       callLink = `<a href="tel:${s.phone || s.parent_phone}" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-500 hover:text-white transition-colors"><i class="fa-solid fa-phone text-sm"></i></a>`;
     }
     const bColor = beltColors[s.belt_rank] || beltColors['سفید'];
+    const avatarUrl = getAvatar(s.age_group);
 
     return `
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <img src="${getAvatar(s.age_group)}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200">
+        <img src="${avatarUrl}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200 object-cover">
         <div>
           <p class="font-bold text-slate-800 text-sm">${s.full_name}</p>
           <div class="flex items-center gap-2 mt-1.5">
@@ -737,7 +723,7 @@ function renderAttendance() {
       <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-2">
         <div class="flex items-center justify-between px-1">
            <div class="flex items-center gap-2">
-             <img src="${getAvatar(s.age_group)}" class="w-6 h-6 rounded-full bg-slate-100">
+             <img src="${getAvatar(s.age_group)}" class="w-6 h-6 rounded-full bg-slate-100 object-cover">
              <span class="font-bold text-slate-800 text-sm">${s.full_name}</span>
            </div>
            ${rec ? `<span class="text-[10px] font-bold ${st==='حاضر'?'text-emerald-500':st==='غایب'?'text-red-500':'text-amber-500'}">${st}</span>` : `<span class="text-[10px] font-bold text-slate-400">ثبت نشده</span>`}
