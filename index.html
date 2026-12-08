@@ -18,7 +18,7 @@
   body { font-family: 'Vazirmatn', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; transition: background-color 0.3s, color 0.3s; }
   .dark body { background-color: #0f172a; color: #f8fafc; }
   ::-webkit-scrollbar { display: none; }
-
+  
   .modal { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.7); z-index: 50; align-items: flex-end; justify-content: center; backdrop-filter: blur(4px); }
   .modal.active { display: flex; }
   .modal-content { background: white; width: 100%; max-width: 500px; border-radius: 24px 24px 0 0; padding: 24px; transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); max-height: 90vh; overflow-y: auto; }
@@ -85,29 +85,36 @@
 
 <!-- ================= پنل استاد ================= -->
 <div id="appScreen" class="hidden h-[100dvh] flex flex-col bg-slate-50 dark:bg-slate-900 relative">
-  <header class="bg-white dark:bg-slate-850 px-5 py-4 shadow-sm z-10 flex justify-between items-center border-b border-slate-100 dark:border-slate-700 transition-colors">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xl">🥋</div>
-      <div>
-        <h1 id="headerTitle" class="text-lg font-black text-slate-800 dark:text-white">داشبورد</h1>
-        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">پنل مدیریت استاد</p>
+  
+  <!-- هدر اصلاح شده با ساعت و تاریخ -->
+  <header class="bg-white dark:bg-slate-850 px-4 py-3 shadow-sm z-10 flex justify-between items-center border-b border-slate-100 dark:border-slate-700 transition-colors">
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+      <div class="w-10 h-10 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xl shrink-0">🥋</div>
+      <div class="min-w-0">
+        <h1 id="headerTitle" class="text-lg font-black text-slate-800 dark:text-white truncate">داشبورد</h1>
+        <!-- نمایش تاریخ و ساعت -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-0.5 sm:gap-2 mt-0.5">
+           <div id="liveShamsiDisplay" class="text-[10px] sm:text-xs font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap" dir="rtl"></div>
+           <div class="hidden sm:block w-px h-3 bg-slate-300 dark:bg-slate-600"></div>
+           <div id="liveGregorianDisplay" class="text-[9px] sm:text-[10px] text-slate-400 dark:text-slate-500 font-medium whitespace-nowrap" dir="ltr"></div>
+        </div>
       </div>
     </div>
-    <div class="flex gap-2">
-      <button onclick="openSettingsModal()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center" title="تنظیمات">
+    <div class="flex gap-1.5 sm:gap-2 shrink-0">
+      <button onclick="openSettingsModal()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center text-sm" title="تنظیمات">
         <i class="fa-solid fa-gear"></i>
       </button>
-      <button onclick="toggleDarkMode()" class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center">
+      <button onclick="toggleDarkMode()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors flex items-center justify-center text-sm">
         <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i>
       </button>
-      <button onclick="logout()" class="w-10 h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center">
+      <button onclick="logout()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-50 dark:bg-red-900/30 text-red-500 hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center text-sm">
         <i class="fa-solid fa-power-off"></i>
       </button>
     </div>
   </header>
 
   <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-
+    
     <section id="tab-dashboard" class="tab-content">
       <div class="grid grid-cols-2 gap-3 mb-5">
         <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
@@ -222,6 +229,7 @@
 
 <!-- ================= داشبورد هنرجو ================= -->
 <div id="studentDashboard" class="hidden min-h-screen bg-slate-50 dark:bg-slate-900 pb-10 transition-colors">
+  <!-- هدر هنرجو با تاریخ و ساعت -->
   <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-5 py-8 rounded-b-[2.5rem] shadow-lg mb-5 relative overflow-hidden">
     <i class="fa-solid fa-user-ninja absolute -bottom-6 -left-6 text-9xl opacity-10"></i>
     <div class="flex justify-between items-start relative z-10">
@@ -235,13 +243,20 @@
           </div>
         </div>
       </div>
-      <div class="flex flex-col gap-2">
-         <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-            <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i>
-         </button>
-         <button onclick="logout()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
-            <i class="fa-solid fa-power-off text-sm"></i>
-         </button>
+      <div class="flex flex-col items-end gap-2">
+         <!-- تاریخ و ساعت برای هنرجو -->
+         <div class="text-right">
+            <div id="studentShamsiDisplay" class="text-[10px] sm:text-xs font-bold text-emerald-100 whitespace-nowrap" dir="rtl"></div>
+            <div id="studentGregorianDisplay" class="text-[9px] text-emerald-200/70 whitespace-nowrap" dir="ltr"></div>
+         </div>
+         <div class="flex flex-col gap-2">
+            <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+               <i class="fa-solid fa-moon dark:hidden"></i><i class="fa-solid fa-sun hidden dark:block"></i>
+            </button>
+            <button onclick="logout()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+               <i class="fa-solid fa-power-off text-sm"></i>
+            </button>
+         </div>
       </div>
     </div>
   </header>
@@ -313,7 +328,7 @@
       <h2 class="text-lg font-black text-slate-800 dark:text-white">پروفایل هنرجو</h2>
       <button onclick="closeModal('studentProfileModal')" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
     </div>
-
+    
     <div class="flex flex-col items-center mb-5">
       <img id="profileAvatar" src="" class="w-20 h-20 rounded-full border-4 border-slate-100 dark:border-slate-700 object-cover mb-3">
       <h3 id="profileName" class="text-xl font-black text-slate-800 dark:text-white"></h3>
@@ -501,7 +516,7 @@ const SUPABASE_URL = 'https://asjypzkvuwqwcatmddwu.supabase.co'
 const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
 // =================================
 
-// یک تایمر ایمنی: اگر به هر دلیلی (مثلاً قطعی اینترنت) برنامه نتوانست لود شود، بعد از ۵ ثانیه لودینگ بسته شود
+// تایمر ایمنی برای بسته شدن لودینگ
 setTimeout(() => {
   const loader = document.getElementById('loadingScreen');
   if (loader && loader.style.display !== 'none') {
@@ -514,7 +529,7 @@ setTimeout(() => {
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
 let students = [], payments = [], attendance = []
 let currentTab = 'dashboard';
-let activeDate = new Date();
+let activeDate = new Date(); 
 let currentUserRole = null;
 let currentStudentIdInProfile = null;
 let defaultFee = localStorage.getItem('defaultFee') || '';
@@ -530,12 +545,39 @@ function getAvatar(ageGroup) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
+// 🕒 تابع آپدیت ساعت و تاریخ (شمسی و میلادی)
+function updateClock() {
+  const now = new Date();
+  
+  // تاریخ شمسی و ساعت
+  const shamsiDate = now.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+  const shamsiTime = now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  
+  // تاریخ میلادی
+  const gregorianDate = now.toLocaleDateString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit' });
+
+  // آپدیت المان‌های پنل استاد
+  const shamsiEl = document.getElementById('liveShamsiDisplay');
+  const gregEl = document.getElementById('liveGregorianDisplay');
+  if (shamsiEl) shamsiEl.textContent = `📅 ${shamsiDate} - ⏰ ${shamsiTime}`;
+  if (gregEl) gregEl.textContent = `${gregorianDate}`;
+
+  // آپدیت المان‌های داشبورد هنرجو
+  const studentShamsiEl = document.getElementById('studentShamsiDisplay');
+  const studentGregEl = document.getElementById('studentGregorianDisplay');
+  if (studentShamsiEl) studentShamsiEl.textContent = `📅 ${shamsiDate} - ${shamsiTime}`;
+  if (studentGregEl) studentGregEl.textContent = `${gregorianDate}`;
+}
+// اجرای اولیه و تنظیم تایمر برای هر ثانیه
+updateClock();
+setInterval(updateClock, 1000);
+
 function hideLoading() {
   const loader = document.getElementById('loadingScreen');
-  if (loader) {
-    loader.style.opacity = '0';
-    loader.style.pointerEvents = 'none';
-    setTimeout(() => { loader.style.display = 'none'; }, 500);
+  if (loader) { 
+    loader.style.opacity = '0'; 
+    loader.style.pointerEvents = 'none'; 
+    setTimeout(() => { loader.style.display = 'none'; }, 500); 
   }
 }
 
@@ -552,15 +594,15 @@ function openModal(id) {
   }
   const modal = document.getElementById(id);
   if (modal) {
-    modal.classList.add('active');
-    document.body.style.overflow = 'hidden';
+    modal.classList.add('active'); 
+    document.body.style.overflow = 'hidden'; 
   }
 }
-function closeModal(id) {
+function closeModal(id) { 
   const modal = document.getElementById(id);
   if (modal) {
-    modal.classList.remove('active');
-    document.body.style.overflow = 'auto';
+    modal.classList.remove('active'); 
+    document.body.style.overflow = 'auto'; 
   }
 }
 
@@ -687,7 +729,7 @@ async function loadAll() {
 function renderDashboard() {
   const statTotal = document.getElementById('statTotalStudents');
   if(statTotal) statTotal.textContent = students.length.toLocaleString('fa-IR');
-
+  
   const now = new Date();
   const currentMonth = now.getMonth();
   const currentYear = now.getFullYear();
@@ -701,7 +743,6 @@ function renderDashboard() {
   const statIncome = document.getElementById('statMonthlyIncome');
   if(statIncome) statIncome.textContent = monthlyIncome.toLocaleString('fa-IR') + ' تومان';
 
-  // نمودار حضور
   const chartEl = document.getElementById('attendanceChart');
   if (chartEl) {
     chartEl.innerHTML = '';
@@ -720,7 +761,6 @@ function renderDashboard() {
     }
   }
 
-  // نمودار درآمد ۶ ماهه
   const incomeChartEl = document.getElementById('incomeChart');
   if (incomeChartEl) {
     incomeChartEl.innerHTML = '';
@@ -765,7 +805,7 @@ function renderDashboard() {
 // ---- Data (Student) ----
 async function loadStudentDashboard(userId) {
   document.getElementById('studentDashboard').classList.remove('hidden');
-
+  
   const { data: student } = await db.from('students').select('*').eq('auth_user_id', userId).single();
   if (!student) { alert('خطا در بارگذاری'); logout(); return; }
 
@@ -778,7 +818,7 @@ async function loadStudentDashboard(userId) {
   const currentIndex = belts.indexOf(student.belt_rank);
   const nextBelt = belts[currentIndex + 1] || 'بالاترین درجه';
   const progressPercent = (currentIndex / (belts.length - 1)) * 100;
-
+  
   document.getElementById('studentNextBeltText').textContent = currentIndex < (belts.length-1) ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
   document.getElementById('studentProgressBar').style.width = `${progressPercent}%`;
 
@@ -831,11 +871,11 @@ function renderStudents() {
   }
 
   const beltColors = {
-    'سفید': 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600',
+    'سفید': 'bg-slate-200 text-slate-800 border-slate-300 dark:bg-slate-700 dark:text-slate-200 dark:border-slate-600', 
     'زرد': 'bg-yellow-100 text-yellow-800 border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-400 dark:border-yellow-800',
-    'سبز': 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800',
+    'سبز': 'bg-green-100 text-green-800 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800', 
     'آبی': 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800',
-    'قرمز': 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800',
+    'قرمز': 'bg-red-100 text-red-800 border-red-300 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800', 
     'مشکی': 'bg-slate-800 text-white border-slate-900 dark:bg-black dark:text-white dark:border-slate-800',
     'دان ۱': 'bg-amber-500 text-white border-amber-600', 'دان ۲': 'bg-amber-600 text-white border-amber-700', 'دان ۳': 'bg-amber-700 text-white border-amber-800'
   }
@@ -886,7 +926,7 @@ async function addStudent(e) {
   const { error } = await db.from('students').insert({
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value, phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value,
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
     age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
     teacher_notes: f.teacher_notes.value || null,
     student_password: f.student_password.value, notes: null
@@ -901,7 +941,7 @@ function openEditStudent(id) {
   const form = document.getElementById('editStudentForm');
   form.id.value = s.id; form.full_name.value = s.full_name; form.father_name.value = s.father_name || '';
   form.national_id.value = s.national_id || ''; form.phone.value = s.phone || '';
-  form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank;
+  form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank; 
   form.age_group.value = s.age_group || 'teen'; form.height.value = s.height || ''; form.weight.value = s.weight || '';
   form.teacher_notes.value = s.teacher_notes || '';
   form.student_password.value = s.student_password || '';
@@ -914,7 +954,7 @@ document.getElementById('editStudentForm')?.addEventListener('submit', async (e)
   const { error } = await db.from('students').update({
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value || null, phone: f.phone.value || null,
-    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value,
+    parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
     age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
     teacher_notes: f.teacher_notes.value || null,
     student_password: f.student_password.value
@@ -935,10 +975,10 @@ function openStudentProfile(id) {
   const s = students.find(x => x.id === id);
   if(!s) return;
   currentStudentIdInProfile = id;
-
+  
   document.getElementById('profileAvatar').src = getAvatar(s.age_group);
   document.getElementById('profileName').textContent = s.full_name;
-
+  
   const bColor = 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-800';
   const beltEl = document.getElementById('profileBelt');
   beltEl.textContent = s.belt_rank;
@@ -953,12 +993,12 @@ function openStudentProfile(id) {
   const attData = attendance.filter(a => a.student_id === s.id);
   const presentCount = attData.filter(a => a.status === 'حاضر').length;
   const absentCount = attData.filter(a => a.status === 'غایب').length;
-  const totalCount = presentCount + absentCount;
+  const totalCount = presentCount + absentCount; 
   const rate = totalCount > 0 ? Math.round((presentCount / totalCount) * 100) : 0;
-
+  
   document.getElementById('profileTotalPresent').textContent = presentCount.toLocaleString('fa-IR');
   document.getElementById('profileAttendanceRate').textContent = rate.toLocaleString('fa-IR') + '%';
-
+  
   openModal('studentProfileModal');
 }
 
@@ -983,7 +1023,7 @@ document.getElementById('promoteBeltForm')?.addEventListener('submit', async (e)
   const btn = f.querySelector('button[type="submit"]');
   const original = btn.innerHTML;
   btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ثبت...';
-
+  
   const { error } = await db.from('students').update({
     belt_rank: f.new_belt.value,
     exam_results: f.exam_results.value
@@ -1038,7 +1078,7 @@ function renderAttendance() {
   const search = searchEl ? searchEl.value.toLowerCase() : ''
   const dateDisplay = document.getElementById('currentDateDisplay');
   const date = dateDisplay ? dateDisplay.textContent : '';
-
+  
   if (!el) return;
   if (!students.length) { el.innerHTML = '<div class="text-center p-8 text-slate-400 text-sm">ابتدا هنرجو اضافه کنید</div>'; return }
   const filtered = students.filter(s => s.full_name.toLowerCase().includes(search))
@@ -1121,7 +1161,7 @@ function renderPayments() {
 
   let income = 0, debt = 0;
   payments.forEach(p => { if(p.status === 'پرداخت شده') income += Number(p.amount); else debt += Number(p.amount); });
-
+  
   const incEl = document.getElementById('totalIncome');
   const debtEl = document.getElementById('totalDebt');
   if(incEl) incEl.textContent = income.toLocaleString('fa-IR') + ' تومان';
@@ -1184,7 +1224,7 @@ async function addPayment(e) {
     })
     if (error) alert('خطا: ' + error.message)
     else { f.reset(); closeModal('addPaymentModal'); await loadAll(); }
-  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); }
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
   finally { btn.innerHTML = originalHtml; }
 }
 
@@ -1213,7 +1253,7 @@ document.getElementById('editPaymentForm')?.addEventListener('submit', async (e)
     }).eq('id', f.id.value);
     if (error) alert('خطا: ' + error.message);
     else { closeModal('editPaymentModal'); await loadAll(); }
-  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); }
+  } catch (err) { alert('خطا در آپلود عکس: ' + err.message); } 
   finally { btn.innerHTML = originalHtml; }
 });
 
@@ -1228,11 +1268,11 @@ function showTab(name) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
   const tabEl = document.getElementById('tab-' + name);
   if(tabEl) tabEl.classList.remove('hidden');
-
+  
   const titles = { dashboard: 'داشبورد', students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
   const headerTitle = document.getElementById('headerTitle');
   if(headerTitle) headerTitle.textContent = titles[name];
-
+  
   document.querySelectorAll('.nav-btn').forEach(b => {
     if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-blue-600 dark:text-blue-400 transition-colors";
     else b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors";
