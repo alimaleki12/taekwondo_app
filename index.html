@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>مدیریت تکواندو</title>
+<title>مدیریت تکواندو | نسخه حرفه‌ای</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
@@ -19,6 +19,9 @@
 
   .input-field { width: 100%; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 14px 16px; border-radius: 14px; outline: none; transition: all 0.2s; font-size: 0.95rem; }
   .input-field:focus { border-color: #3b82f6; background: white; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1); }
+  
+  /* استایل برای نمودار ساده */
+  .bar { transition: height 0.5s ease; }
 </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -31,13 +34,11 @@
       <h1 class="text-2xl font-black text-white">سامانه مدیریت تکواندو</h1>
     </div>
 
-    <!-- تب‌های ورود -->
     <div class="flex bg-white/5 p-1 rounded-xl mb-6">
       <button onclick="setLoginMode('teacher')" id="tabTeacher" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all bg-blue-600 text-white shadow-sm">ورود استاد</button>
       <button onclick="setLoginMode('student')" id="tabStudent" class="flex-1 py-2 rounded-lg text-sm font-bold transition-all text-slate-400 hover:text-white">ورود هنرجو</button>
     </div>
 
-    <!-- فرم ورود استاد -->
     <div id="teacherLoginForm">
       <div class="space-y-4">
         <input id="loginEmail" type="email" placeholder="ایمیل استاد" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-blue-500 transition-all" dir="ltr">
@@ -48,7 +49,6 @@
       </button>
     </div>
 
-    <!-- فرم ورود هنرجو (مخفی در ابتدا) -->
     <div id="studentLoginForm" class="hidden">
       <div class="space-y-4">
         <input id="studentNationalId" type="text" placeholder="کد ملی" class="w-full bg-white/5 border border-white/10 text-white placeholder-slate-400 p-3.5 rounded-xl text-left focus:outline-none focus:border-emerald-500 transition-all" dir="ltr">
@@ -58,7 +58,6 @@
         <i class="fa-solid fa-user-graduate"></i> ورود هنرجو
       </button>
     </div>
-
     <p id="loginError" class="text-red-400 text-sm mt-4 text-center font-medium"></p>
   </div>
 </div>
@@ -69,7 +68,7 @@
     <div class="flex items-center gap-3">
       <div class="w-10 h-10 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-xl">🥋</div>
       <div>
-        <h1 id="headerTitle" class="text-lg font-black text-slate-800">هنرجوها</h1>
+        <h1 id="headerTitle" class="text-lg font-black text-slate-800">داشبورد</h1>
         <p class="text-xs text-slate-500 font-medium">پنل مدیریت استاد</p>
       </div>
     </div>
@@ -79,7 +78,36 @@
   </header>
 
   <main class="flex-1 overflow-y-auto pb-24 px-4 pt-4">
-    <section id="tab-students" class="tab-content">
+    
+    <!-- تب داشبورد (جدید) -->
+    <section id="tab-dashboard" class="tab-content">
+      <div class="grid grid-cols-2 gap-3 mb-5">
+        <div class="bg-gradient-to-br from-blue-500 to-indigo-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <i class="fa-solid fa-users absolute -bottom-2 -left-2 text-4xl opacity-20"></i>
+          <span class="text-xs opacity-90 font-medium block mb-1">تعداد هنرجوها</span>
+          <span id="statTotalStudents" class="text-2xl font-black">0</span>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-500 to-teal-600 text-white p-4 rounded-2xl shadow-sm relative overflow-hidden">
+          <i class="fa-solid fa-money-bill-wave absolute -bottom-2 -left-2 text-4xl opacity-20"></i>
+          <span class="text-xs opacity-90 font-medium block mb-1">دریافتی این ماه</span>
+          <span id="statMonthlyIncome" class="text-lg font-black" dir="ltr">0</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-5">
+        <h2 class="font-bold text-slate-800 mb-4"><i class="fa-solid fa-chart-simple text-blue-500 ml-1"></i> وضعیت حضور در ۷ روز گذشته</h2>
+        <div class="flex justify-between items-end h-32 gap-2" id="attendanceChart">
+          <!-- نمودار با JS پر میشه -->
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+        <h2 class="font-bold text-slate-800 mb-3"><i class="fa-solid fa-clock-rotate-left text-amber-500 ml-1"></i> آخرین پرداخت‌ها</h2>
+        <div id="recentPaymentsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <section id="tab-students" class="tab-content hidden">
       <div class="relative mb-5">
         <i class="fa-solid fa-magnifying-glass absolute right-4 top-4 text-slate-400"></i>
         <input type="text" id="searchStudent" onkeyup="renderStudents()" placeholder="جستجوی هنرجو..." class="w-full bg-white border border-slate-200 py-3 pr-12 pl-4 rounded-2xl focus:outline-none focus:border-blue-500 shadow-sm text-sm font-medium">
@@ -134,74 +162,89 @@
   </button>
 
   <nav class="bg-white border-t border-slate-100 absolute bottom-0 w-full flex justify-around items-center pt-2 pb-6 px-2 z-20">
-    <button onclick="showTab('students')" class="nav-btn flex flex-col items-center gap-1 w-20 text-blue-600" data-tab="students">
+    <button onclick="showTab('dashboard')" class="nav-btn flex flex-col items-center gap-1 w-16 text-blue-600" data-tab="dashboard">
+      <i class="fa-solid fa-chart-pie text-xl"></i><span class="text-[10px] font-bold">داشبورد</span>
+    </button>
+    <button onclick="showTab('students')" class="nav-btn flex flex-col items-center gap-1 w-16 text-slate-400" data-tab="students">
       <i class="fa-solid fa-users text-xl"></i><span class="text-[10px] font-bold">هنرجوها</span>
     </button>
-    <button onclick="showTab('attendance')" class="nav-btn flex flex-col items-center gap-1 w-20 text-slate-400" data-tab="attendance">
+    <button onclick="showTab('attendance')" class="nav-btn flex flex-col items-center gap-1 w-16 text-slate-400" data-tab="attendance">
       <i class="fa-solid fa-clipboard-user text-xl"></i><span class="text-[10px] font-bold">حضور</span>
     </button>
-    <button onclick="showTab('payments')" class="nav-btn flex flex-col items-center gap-1 w-20 text-slate-400" data-tab="payments">
+    <button onclick="showTab('payments')" class="nav-btn flex flex-col items-center gap-1 w-16 text-slate-400" data-tab="payments">
       <i class="fa-solid fa-wallet text-xl"></i><span class="text-[10px] font-bold">شهریه</span>
     </button>
   </nav>
 </div>
 
-<!-- ================= داشبورد هنرجو (جدید) ================= -->
+<!-- ================= داشبورد هنرجو ================= -->
 <div id="studentDashboard" class="hidden min-h-screen bg-slate-50 pb-10">
-  <header class="bg-emerald-600 text-white px-5 py-6 rounded-b-3xl shadow-md mb-5 relative overflow-hidden">
-    <i class="fa-solid fa-user-ninja absolute -bottom-4 -left-4 text-8xl opacity-10"></i>
-    <div class="flex justify-between items-start">
-      <div>
-        <p class="text-emerald-100 text-sm mb-1">خوش آمدید،</p>
-        <h1 id="studentWelcomeName" class="text-2xl font-black mb-2">نام هنرجو</h1>
-        <div class="flex items-center gap-2 bg-emerald-700/50 inline-block px-3 py-1 rounded-lg text-sm">
-          <i class="fa-solid fa-award"></i> کمربند: <span id="studentWelcomeBelt" class="font-bold"></span>
+  <header class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white px-5 py-8 rounded-b-[2.5rem] shadow-lg mb-5 relative overflow-hidden">
+    <i class="fa-solid fa-user-ninja absolute -bottom-6 -left-6 text-9xl opacity-10"></i>
+    <div class="flex justify-between items-start relative z-10">
+      <div class="flex items-center gap-4">
+        <img id="studentAvatar" src="" alt="avatar" class="w-16 h-16 rounded-full border-4 border-white/30 shadow-md bg-white">
+        <div>
+          <p class="text-emerald-100 text-xs mb-1">خوش آمدید،</p>
+          <h1 id="studentWelcomeName" class="text-xl font-black mb-1">نام هنرجو</h1>
+          <div class="flex items-center gap-2 bg-black/20 inline-block px-3 py-1 rounded-lg text-xs backdrop-blur-sm">
+            <i class="fa-solid fa-award"></i> کمربند: <span id="studentWelcomeBelt" class="font-bold"></span>
+          </div>
         </div>
       </div>
-      <button onclick="logout()" class="w-10 h-10 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
-        <i class="fa-solid fa-power-off"></i>
+      <button onclick="logout()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors">
+        <i class="fa-solid fa-power-off text-sm"></i>
       </button>
     </div>
   </header>
 
   <main class="px-4 space-y-4">
-    <!-- کارت اطلاعات شخصی -->
-    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-2 gap-3">
-      <div><p class="text-xs text-slate-500">کد ملی</p><p id="studentInfoNid" class="font-bold text-sm" dir="ltr"></p></div>
-      <div><p class="text-xs text-slate-500">نام پدر</p><p id="studentInfoFather" class="font-bold text-sm"></p></div>
-      <div><p class="text-xs text-slate-500">تلفن هنرجو</p><p id="studentInfoPhone" class="font-bold text-sm" dir="ltr"></p></div>
-      <div><p class="text-xs text-slate-500">تلفن والدین</p><p id="studentInfoParent" class="font-bold text-sm" dir="ltr"></p></div>
+    
+    <!-- پیشرفت کمربند -->
+    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+      <div class="flex justify-between items-center mb-2">
+        <h2 class="font-bold text-slate-800 text-sm">مسیر پیشرفت (کمربند بعدی)</h2>
+        <span id="studentNextBeltText" class="text-xs font-bold text-blue-600"></span>
+      </div>
+      <div class="w-full bg-slate-100 rounded-full h-3 mb-1">
+        <div id="studentProgressBar" class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full" style="width: 0%"></div>
+      </div>
+      <p class="text-[10px] text-slate-400 text-left mt-1">پیشرفت شما در مسیر</p>
     </div>
 
-    <!-- خلاصه وضعیت -->
+    <!-- یادداشت استاد -->
+    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-100 shadow-sm">
+      <h2 class="font-bold text-amber-800 mb-2 text-sm flex items-center gap-2"><i class="fa-solid fa-pen-clip"></i> یادداشت استاد</h2>
+      <p id="studentTeacherNotes" class="text-sm text-amber-900 leading-relaxed">یادداشتی ثبت نشده است.</p>
+    </div>
+
+    <!-- آمار و اطلاعات -->
     <div class="grid grid-cols-2 gap-3">
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
         <p class="text-xs text-slate-500 mb-1">تعداد غیبت‌ها</p>
         <p id="studentAbsences" class="text-2xl font-black text-red-500">0</p>
       </div>
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-center flex flex-col justify-center">
         <p class="text-xs text-slate-500 mb-1">مانده بدهی</p>
         <p id="studentDebt" class="text-lg font-black text-red-500" dir="ltr">0</p>
       </div>
     </div>
 
-    <!-- تاریخچه حضور -->
+    <!-- تاریخچه‌ها -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
-      <div id="studentAttendanceList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2 text-sm"><i class="fa-solid fa-clipboard-user text-emerald-500 ml-1"></i> آخرین حضورها</h2>
+      <div id="studentAttendanceList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
     </div>
 
-    <!-- تاریخچه پرداخت -->
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2"><i class="fa-solid fa-receipt text-blue-500 ml-1"></i> سابقه پرداخت‌ها</h2>
-      <div id="studentPaymentsList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      <h2 class="font-bold text-slate-800 mb-3 border-b pb-2 text-sm"><i class="fa-solid fa-receipt text-blue-500 ml-1"></i> سابقه پرداخت‌ها</h2>
+      <div id="studentPaymentsList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
     </div>
   </main>
 </div>
 
 <!-- 🟢 مودال‌های استاد -->
 
-<!-- مودال افزودن هنرجو -->
 <div id="addStudentModal" class="modal">
   <div class="modal-content">
     <div class="flex justify-between items-center mb-5 border-b pb-3">
@@ -212,20 +255,29 @@
       <input name="full_name" placeholder="نام و نام خانوادگی *" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی *" required class="input-field" dir="ltr">
+      
+      <select name="age_group" class="input-field col-span-full bg-slate-100">
+        <option value="child">کودک (زیر ۱۲ سال)</option>
+        <option value="teen" selected>نوجوان (۱۲ تا ۱۸ سال)</option>
+        <option value="adult">بزرگسال (بالای ۱۸ سال)</option>
+      </select>
+
       <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
+      <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
+      <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
+      
       <select name="belt_rank" class="input-field col-span-full">
         <option value="سفید">کمربند سفید</option><option value="زرد">کمربند زرد</option><option value="سبز">کمربند سبز</option>
         <option value="آبی">کمربند آبی</option><option value="قرمز">کمربند قرمز</option><option value="مشکی">کمربند مشکی</option>
       </select>
-      <input name="student_password" placeholder="رمز عبور برای ورود هنرجو *" required class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
-      <input name="notes" placeholder="یادداشت" class="input-field col-span-full">
+      <input name="student_password" placeholder="رمز عبور ورود هنرجو *" required class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
+      <input name="teacher_notes" placeholder="یادداشت برای هنرجو" class="input-field col-span-full">
       <button type="submit" class="col-span-full bg-slate-800 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2"><i class="fa-solid fa-check"></i> ثبت هنرجو</button>
     </form>
   </div>
 </div>
 
-<!-- مودال ویرایش هنرجو -->
 <div id="editStudentModal" class="modal">
   <div class="modal-content">
     <div class="flex justify-between items-center mb-5 border-b pb-3">
@@ -237,20 +289,29 @@
       <input name="full_name" required class="input-field col-span-full">
       <input name="father_name" placeholder="نام پدر" class="input-field">
       <input name="national_id" placeholder="کد ملی" class="input-field" dir="ltr">
+      
+      <select name="age_group" class="input-field col-span-full bg-slate-100">
+        <option value="child">کودک (زیر ۱۲ سال)</option>
+        <option value="teen">نوجوان (۱۲ تا ۱۸ سال)</option>
+        <option value="adult">بزرگسال (بالای ۱۸ سال)</option>
+      </select>
+
       <input name="phone" placeholder="تلفن هنرجو" class="input-field" dir="ltr">
       <input name="parent_phone" placeholder="تلفن والدین" class="input-field" dir="ltr">
+      <input name="height" placeholder="قد (cm)" class="input-field" dir="ltr">
+      <input name="weight" placeholder="وزن (kg)" class="input-field" dir="ltr">
+      
       <select name="belt_rank" class="input-field col-span-full">
         <option value="سفید">سفید</option><option value="زرد">زرد</option><option value="سبز">سبز</option>
         <option value="آبی">آبی</option><option value="قرمز">قرمز</option><option value="مشکی">مشکی</option>
       </select>
       <input name="student_password" placeholder="رمز عبور هنرجو" class="input-field col-span-full bg-blue-50 border-blue-200 text-blue-800" dir="ltr">
-      <input name="notes" placeholder="یادداشت" class="input-field col-span-full">
+      <input name="teacher_notes" placeholder="یادداشت برای هنرجو" class="input-field col-span-full">
       <button type="submit" class="col-span-full bg-blue-600 text-white py-3.5 rounded-xl font-bold mt-2 flex items-center justify-center gap-2">ذخیره تغییرات</button>
     </form>
   </div>
 </div>
 
-<!-- مودال افزودن شهریه -->
 <div id="addPaymentModal" class="modal">
   <div class="modal-content">
     <div class="flex justify-between items-center mb-5 border-b pb-3">
@@ -273,7 +334,6 @@
   </div>
 </div>
 
-<!-- مودال ویرایش شهریه -->
 <div id="editPaymentModal" class="modal">
   <div class="modal-content">
     <div class="flex justify-between items-center mb-5 border-b pb-3">
@@ -306,9 +366,20 @@ const SUPABASE_KEY = 'sb_publishable_o3mxoHsOvCC2LdPHseVLig_tFt6ubhY'
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
 let students = [], payments = [], attendance = []
-let currentTab = 'students';
+let currentTab = 'dashboard';
 let activeDate = new Date(); 
-let currentUserRole = null; // 'teacher' یا 'student'
+let currentUserRole = null;
+
+// 🎨 آواتارهای SVG بر اساس رده سنی (این کدها عکس‌های برداری هستند)
+const avatars = {
+  child: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23fef08a"/><path d="M30 70 Q50 90 70 70 L70 100 L30 100 Z" fill="%233b82f6"/><circle cx="50" cy="40" r="20" fill="%23fcd34d"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 48 Q50 52 55 48" stroke="%23000" stroke-width="2" fill="none"/></svg>`,
+  teen: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23e2e8f0"/><path d="M25 70 L35 100 L65 100 L75 70 Z" fill="%23ef4444"/><circle cx="50" cy="40" r="22" fill="%23fcd34d"/><path d="M35 40 L25 30 M65 40 L75 30" stroke="%23000" stroke-width="3"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 48 Q50 45 55 48" stroke="%23000" stroke-width="2" fill="none"/></svg>`,
+  adult: `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="%23e2e8f0"/><path d="M20 70 L30 100 L70 100 L80 70 Z" fill="%23000"/><circle cx="50" cy="40" r="22" fill="%23fcd34d"/><path d="M28 30 Q50 20 72 30" stroke="%23000" stroke-width="4" fill="none"/><circle cx="42" cy="38" r="3" fill="%23000"/><circle cx="58" cy="38" r="3" fill="%23000"/><path d="M45 50 L55 50" stroke="%23000" stroke-width="3" fill="none"/></svg>`
+};
+
+function getAvatar(ageGroup) {
+  return avatars[ageGroup] || avatars['teen'];
+}
 
 function openModal(id) { document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden'; }
 function closeModal(id) { document.getElementById(id).classList.remove('active'); document.body.style.overflow = 'auto'; }
@@ -340,16 +411,15 @@ async function checkSession() {
   if (data.session) {
     const user = data.session.user;
     if (user.is_anonymous) {
-      // کاربر هنرجو است
       currentUserRole = 'student';
       await loadStudentDashboard(user.id);
     } else {
-      // کاربر استاد است
       currentUserRole = 'teacher';
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
       await loadAll();
       updateDateUI();
+      showTab('dashboard');
     }
   }
 }
@@ -371,6 +441,7 @@ async function teacherLogin() {
     document.getElementById('appScreen').classList.remove('hidden')
     await loadAll()
     updateDateUI();
+    showTab('dashboard');
   }
 }
 
@@ -387,7 +458,6 @@ async function studentLogin() {
     return;
   }
 
-  // ۱. ورود ناشناس
   const { data: authData, error: authError } = await db.auth.signInAnonymously();
   if (authError) {
     document.getElementById('loginError').textContent = 'خطای سیستم: ' + authError.message;
@@ -395,7 +465,6 @@ async function studentLogin() {
     return;
   }
 
-  // ۲. چک کردن رمز عبور
   const { data: studentId, error: loginError } = await db.rpc('student_login', { 
     p_national_id: nid, 
     p_password: pass 
@@ -408,19 +477,14 @@ async function studentLogin() {
     return;
   }
 
-  // ۳. اتصال کاربر ناشناس به رکورد هنرجو
   await db.rpc('bind_student_auth', { p_student_id: studentId });
 
-  // ۴. ورود به داشبورد
   currentUserRole = 'student';
   document.getElementById('loginScreen').classList.add('hidden');
   await loadStudentDashboard(authData.user.id);
 }
 
-async function logout() { 
-  await db.auth.signOut(); 
-  location.reload(); 
-}
+async function logout() { await db.auth.signOut(); location.reload(); }
 
 // ---- Data (Teacher) ----
 async function loadAll() {
@@ -432,27 +496,81 @@ async function loadAll() {
   students = s.data || []
   payments = p.data || []
   attendance = a.data || []
-  renderStudents(); renderPayments();
+  renderStudents(); renderPayments(); renderDashboard();
+}
+
+function renderDashboard() {
+  document.getElementById('statTotalStudents').textContent = students.length.toLocaleString('fa-IR');
+  
+  // محاسبه درآمد این ماه (بر اساس تاریخ میلادی سیستم)
+  const now = new Date();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+  let monthlyIncome = 0;
+  payments.forEach(p => {
+    if(p.status === 'پرداخت شده' && p.paid_at) {
+      const d = new Date(p.paid_at);
+      if(d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+        monthlyIncome += Number(p.amount);
+      }
+    }
+  });
+  document.getElementById('statMonthlyIncome').textContent = monthlyIncome.toLocaleString('fa-IR') + ' تومان';
+
+  // نمودار ساده ۷ روز اخیر
+  const chartEl = document.getElementById('attendanceChart');
+  chartEl.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    let d = new Date();
+    d.setDate(d.getDate() - i);
+    let dateStr = d.toLocaleDateString('fa-IR', { year: 'numeric', month: '2-digit', day: '2-digit' });
+    
+    // تعداد حاضران در این روز
+    let presentCount = attendance.filter(a => a.date === dateStr && a.status === 'حاضر').length;
+    let heightPercent = students.length ? (presentCount / students.length) * 100 : 0;
+    
+    chartEl.innerHTML += `
+      <div class="flex flex-col items-center flex-1 h-full justify-end group">
+        <div class="bar w-full max-w-[20px] bg-blue-100 group-hover:bg-blue-500 rounded-t-sm relative" style="height: ${heightPercent}%">
+          <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity">${presentCount}</span>
+        </div>
+        <span class="text-[9px] text-slate-400 mt-1">${d.toLocaleDateString('fa-IR', { weekday: 'narrow' })}</span>
+      </div>
+    `;
+  }
+
+  // آخرین پرداخت‌ها
+  const recEl = document.getElementById('recentPaymentsList');
+  if(!payments.length) recEl.innerHTML = '<p class="text-xs text-slate-400">داده‌ای موجود نیست</p>';
+  else recEl.innerHTML = payments.slice(0, 4).map(p => `
+    <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg">
+      <span class="text-xs font-bold text-slate-700">${p.students?.full_name || 'ناشناس'}</span>
+      <span class="text-[10px] font-bold ${p.status === 'پرداخت شده' ? 'text-emerald-600' : 'text-red-600'}">${Number(p.amount).toLocaleString('fa-IR')} تومان</span>
+    </div>
+  `).join('');
 }
 
 // ---- Data (Student) ----
 async function loadStudentDashboard(userId) {
   document.getElementById('studentDashboard').classList.remove('hidden');
   
-  // گرفتن اطلاعات هنرجو (RLS تضمین می‌کند فقط رکورد خودش را برمی‌گرداند)
   const { data: student } = await db.from('students').select('*').eq('auth_user_id', userId).single();
-  if (!student) {
-    alert('خطا در بارگذاری اطلاعات. لطفا دوباره وارد شوید.');
-    logout();
-    return;
-  }
+  if (!student) { alert('خطا در بارگذاری'); logout(); return; }
 
+  // تنظیم هدر
   document.getElementById('studentWelcomeName').textContent = student.full_name;
   document.getElementById('studentWelcomeBelt').textContent = student.belt_rank;
-  document.getElementById('studentInfoNid').textContent = student.national_id || '—';
-  document.getElementById('studentInfoFather').textContent = student.father_name || '—';
-  document.getElementById('studentInfoPhone').textContent = student.phone || '—';
-  document.getElementById('studentInfoParent').textContent = student.parent_phone || '—';
+  document.getElementById('studentAvatar').src = getAvatar(student.age_group);
+  document.getElementById('studentTeacherNotes').textContent = student.teacher_notes || 'استاد هنوز یادداشتی ثبت نکرده است.';
+
+  // پیشرفت کمربند
+  const belts = ['سفید', 'زرد', 'سبز', 'آبی', 'قرمز', 'مشکی'];
+  const currentIndex = belts.indexOf(student.belt_rank);
+  const nextBelt = belts[currentIndex + 1] || 'استاد بزرگ';
+  const progressPercent = (currentIndex / (belts.length - 1)) * 100;
+  
+  document.getElementById('studentNextBeltText').textContent = currentIndex < 5 ? `تا کمربند ${nextBelt}` : 'بالاترین درجه';
+  document.getElementById('studentProgressBar').style.width = `${progressPercent}%`;
 
   // گرفتن حضور و غیاب
   const { data: attData } = await db.from('attendance').select('*').eq('student_id', student.id).order('date', { ascending: false });
@@ -517,12 +635,12 @@ function renderStudents() {
     return `
     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex justify-between items-center">
       <div class="flex items-center gap-3">
-        <div class="w-12 h-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 text-lg font-black">${s.full_name.charAt(0)}</div>
+        <img src="${getAvatar(s.age_group)}" class="w-12 h-12 rounded-2xl bg-slate-50 border border-slate-200">
         <div>
           <p class="font-bold text-slate-800 text-sm">${s.full_name}</p>
           <div class="flex items-center gap-2 mt-1.5">
             <span class="text-[10px] px-2 py-0.5 rounded-full border font-bold ${bColor}">${s.belt_rank}</span>
-            ${s.phone ? `<span class="text-[10px] text-slate-500 font-medium" dir="ltr">${s.phone}</span>` : ''}
+            ${s.height || s.weight ? `<span class="text-[10px] text-slate-400">${s.height||''}${s.height&&s.weight?'/':''}${s.weight||''}</span>` : ''}
           </div>
         </div>
       </div>
@@ -544,7 +662,9 @@ async function addStudent(e) {
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value, phone: f.phone.value || null,
     parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
-    student_password: f.student_password.value, notes: f.notes.value || null
+    age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
+    teacher_notes: f.teacher_notes.value || null,
+    student_password: f.student_password.value, notes: null
   })
   if (error) alert('خطا: ' + error.message)
   else { f.reset(); closeModal('addStudentModal'); await loadAll(); }
@@ -557,7 +677,9 @@ function openEditStudent(id) {
   form.id.value = s.id; form.full_name.value = s.full_name; form.father_name.value = s.father_name || '';
   form.national_id.value = s.national_id || ''; form.phone.value = s.phone || '';
   form.parent_phone.value = s.parent_phone || ''; form.belt_rank.value = s.belt_rank; 
-  form.student_password.value = s.student_password || ''; form.notes.value = s.notes || '';
+  form.age_group.value = s.age_group || 'teen'; form.height.value = s.height || ''; form.weight.value = s.weight || '';
+  form.teacher_notes.value = s.teacher_notes || '';
+  form.student_password.value = s.student_password || '';
   openModal('editStudentModal');
 }
 
@@ -568,7 +690,9 @@ document.getElementById('editStudentForm').addEventListener('submit', async (e) 
     full_name: f.full_name.value, father_name: f.father_name.value || null,
     national_id: f.national_id.value || null, phone: f.phone.value || null,
     parent_phone: f.parent_phone.value || null, belt_rank: f.belt_rank.value, 
-    student_password: f.student_password.value, notes: f.notes.value || null
+    age_group: f.age_group.value, height: f.height.value || null, weight: f.weight.value || null,
+    teacher_notes: f.teacher_notes.value || null,
+    student_password: f.student_password.value
   }).eq('id', f.id.value);
   if (error) alert('خطا: ' + error.message);
   else { closeModal('editStudentModal'); await loadAll(); }
@@ -610,9 +734,12 @@ function renderAttendance() {
     }
 
     return `
-      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100">
-        <div class="flex items-center justify-between mb-2 px-1">
-           <span class="font-bold text-slate-800 text-sm">${s.full_name}</span>
+      <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1">
+           <div class="flex items-center gap-2">
+             <img src="${getAvatar(s.age_group)}" class="w-6 h-6 rounded-full bg-slate-100">
+             <span class="font-bold text-slate-800 text-sm">${s.full_name}</span>
+           </div>
            ${rec ? `<span class="text-[10px] font-bold ${st==='حاضر'?'text-emerald-500':st==='غایب'?'text-red-500':'text-amber-500'}">${st}</span>` : `<span class="text-[10px] font-bold text-slate-400">ثبت نشده</span>`}
         </div>
         <div class="flex bg-slate-100 p-1 rounded-xl w-full">
@@ -756,16 +883,16 @@ function showTab(name) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'))
   document.getElementById('tab-' + name).classList.remove('hidden')
   
-  const titles = { students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
+  const titles = { dashboard: 'داشبورد', students: 'هنرجوها', attendance: 'حضور و غیاب', payments: 'شهریه' };
   document.getElementById('headerTitle').textContent = titles[name];
 
   document.querySelectorAll('.nav-btn').forEach(b => {
-    if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-20 text-blue-600 transition-colors";
-    else b.className = "nav-btn flex flex-col items-center gap-1 w-20 text-slate-400 hover:text-slate-600 transition-colors";
+    if (b.dataset.tab === name) b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-blue-600 transition-colors";
+    else b.className = "nav-btn flex flex-col items-center gap-1 w-16 text-slate-400 hover:text-slate-600 transition-colors";
   })
 
   const fab = document.getElementById('fabBtn');
-  if (name === 'attendance') fab.classList.add('hidden');
+  if (name === 'attendance' || name === 'dashboard') fab.classList.add('hidden');
   else fab.classList.remove('hidden');
 }
 
